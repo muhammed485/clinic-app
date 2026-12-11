@@ -1,0 +1,131 @@
+{
+  "stamp": "2026.12.11-230b9dbf",
+  "cards": 972,
+  "written": 972,
+  "stubs": 0,
+  "calcs": 102,
+  "images": 16,
+  "singleBytes": 4917904,
+  "specs": [
+    {
+      "id": "cardio",
+      "n": 57,
+      "full": 57
+    },
+    {
+      "id": "resp",
+      "n": 59,
+      "full": 59
+    },
+    {
+      "id": "gi",
+      "n": 61,
+      "full": 61
+    },
+    {
+      "id": "renal",
+      "n": 47,
+      "full": 47
+    },
+    {
+      "id": "neuro",
+      "n": 60,
+      "full": 60
+    },
+    {
+      "id": "endo",
+      "n": 48,
+      "full": 48
+    },
+    {
+      "id": "heme",
+      "n": 38,
+      "full": 38
+    },
+    {
+      "id": "onc",
+      "n": 32,
+      "full": 32
+    },
+    {
+      "id": "id",
+      "n": 53,
+      "full": 53
+    },
+    {
+      "id": "rheum",
+      "n": 27,
+      "full": 27
+    },
+    {
+      "id": "ortho",
+      "n": 44,
+      "full": 44
+    },
+    {
+      "id": "surg",
+      "n": 30,
+      "full": 30
+    },
+    {
+      "id": "vasc",
+      "n": 19,
+      "full": 19
+    },
+    {
+      "id": "obgyn",
+      "n": 42,
+      "full": 42
+    },
+    {
+      "id": "peds",
+      "n": 44,
+      "full": 44
+    },
+    {
+      "id": "psych",
+      "n": 31,
+      "full": 31
+    },
+    {
+      "id": "derm",
+      "n": 41,
+      "full": 41
+    },
+    {
+      "id": "ophth",
+      "n": 26,
+      "full": 26
+    },
+    {
+      "id": "ent",
+      "n": 35,
+      "full": 35
+    },
+    {
+      "id": "tox",
+      "n": 39,
+      "full": 39
+    },
+    {
+      "id": "trauma",
+      "n": 38,
+      "full": 38
+    },
+    {
+      "id": "crit",
+      "n": 70,
+      "full": 70
+    },
+    {
+      "id": "geri",
+      "n": 15,
+      "full": 15
+    },
+    {
+      "id": "pall",
+      "n": 16,
+      "full": 16
+    }
+  ]
+}
