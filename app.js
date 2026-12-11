@@ -667,7 +667,22 @@ const UI_EN = {
   '⎙ اطبع / احفظ PDF': '⎙ Print / save PDF',
   '← رجوع للبطاقة': '← Back to card',
   'اختبار قصير': 'Short quiz',
-  'English version not available yet': 'English version not available yet'
+  'English version not available yet': 'English version not available yet',
+  'كل فروع الطب في مكان واحد. اختار من هنا، وكل تاب بيفتح قوايمه.': 'All of medicine in one place. Pick a tab; each one opens its own lists.',
+  'نزيف، صدمة، توقف قلب، إصابات': 'Bleeding, shock, cardiac arrest, trauma',
+  'أعراض بتشوفها في العيادة': 'Presentations seen in clinic',
+  'مرضى الداخلي والمتابعة': 'Admitted patients and follow-up',
+  'من العرض والعلامات للقرار': 'From presentation and findings to a decision',
+  'معادلة وتفسير ومصدر لكل واحدة': 'Formula, interpretation and source for each',
+  'مراجعة متباعدة واختبار قصير': 'Spaced review and a short quiz',
+  'المصادر والأدلة': 'Sources and guidelines',
+  'الإصدارات اللي البطاقات اتبنت عليها': 'The editions the cards were built on',
+  'كل بطاقات القسم': 'All cards in this section',
+  'الفئات': 'Categories',
+  'ابدأ من هنا': 'Start here',
+  'مراجعة البطاقات المستحقة': 'Due card review',
+  'بالفواصل المتباعدة': 'Spaced intervals',
+  '6 أسئلة من نفس البطاقات': 'Six questions from the same cards',
 };
 
 /* count- and date-bearing chrome lines, matched by pattern */
@@ -904,14 +919,43 @@ function startApp() {
   const empty = (t) => `<p class="empty">${esc(t)}</p>`;
 
   /* ---------- views ---------- */
+  function tile(go, icon, ar, en, hint, n) {
+    const cls = 't-' + go.replace(/[^a-z]/g, '');
+    return `<button class="tile ${cls}" data-go="${go}">
+      <span class="tile-ico">${icon}</span>
+      <span class="tile-txt"><span class="tile-ar">${esc(ar)}</span>
+      <span class="tile-en">${esc(en)}</span>
+      <span class="tile-hint">${esc(hint)}</span></span>
+      ${n != null ? `<span class="tile-n">${n}</span>` : ''}
+      <span class="chev">›</span></button>`;
+  }
+
   function viewHome() {
     const written = CARDS.filter((c) => c.status !== 'stub').length;
     const hot = HOT.filter(Boolean);
     const rec = S.recent.map((id) => BYID.get(id)).filter(Boolean).slice(0, 6);
     const fav = [...S.fav].map((id) => BYID.get(id)).filter(Boolean).slice(0, 6);
-    return `<section class="hero">
+    const secN = (id) => CARDS.filter((c) => c.sec === id).length;
+    const q = String(S.q || '').trim();
+    const hits = q ? search(q).slice(0, 12) : [];
+    const resBox = q
+      ? `<div id="homeres"><div class="list">${hits.map((c) => row(c, { sec: true, spec: true })).join('') || empty('مفيش نتايج مطابقة. جرّب كلمة أعم أو اختصار إنجليزي.')}</div></div>`
+      : '<div id="homeres"></div>';
+    return `<section class="welcome">
       <h1>مرجع الأطباء</h1>
-      <p class="lead">كل فروع الطب في مكان واحد: بطاقة لكل عرض، مقسومة على الطوارئ والعيادات والحالات المحجوزة. عربي مع المصطلح الإنجليزي، ويشتغل بدون إنترنت.</p>
+      <p class="lead">كل فروع الطب في مكان واحد. اختار من هنا، وكل تاب بيفتح قوايمه.</p>
+      <div class="herosearch"><span class="mag">⌕</span><input id="qhome" type="search" placeholder="ابحث: عرض، تشخيص، اختصار (SOB، ACS، DKA)…" aria-label="بحث" autocomplete="off" enterkeyhint="search" value="${esc(S.q || '')}"></div>
+      <div class="kbd">/ أو Ctrl+K للبحث &middot; ↑↓ للتنقل &middot; Enter للفتح</div>
+      ${resBox}
+      <div class="tiles" id="hometiles"${q ? ' style="display:none"' : ''}>
+        ${tile('sec/em', '✚', 'الطوارئ', 'Emergency', 'نزيف، صدمة، توقف قلب، إصابات', secN('em'))}
+        ${tile('sec/cl', '⌁', 'العيادات', 'Clinics', 'أعراض بتشوفها في العيادة', secN('cl'))}
+        ${tile('sec/ip', '▤', 'الحالات المحجوزة', 'Inpatient', 'مرضى الداخلي والمتابعة', secN('ip'))}
+        ${tile('tool', '◉', 'أداة الحالة', 'Case tool', 'من العرض والعلامات للقرار')}
+        ${tile('calcs', '∑', 'الحاسبات والمقاييس', 'Calculators', 'معادلة وتفسير ومصدر لكل واحدة', CALCS.length)}
+        ${tile('learn', '◎', 'وضع التعلّم', 'Learn mode', 'مراجعة متباعدة واختبار قصير')}
+        ${tile('about', 'ⓘ', 'المصادر والأدلة', 'Sources', 'الإصدارات اللي البطاقات اتبنت عليها')}
+      </div>
       <div class="stats">
         <div><b>${CARDS.length}</b><span>بطاقة</span></div>
         <div><b>${written}</b><span>مكتوبة بالكامل</span></div>
@@ -920,16 +964,6 @@ function startApp() {
       </div>
       <div class="warn-line">مرجع تعليمي مساعد، مش بديل عن بروتوكول مكان عملك ولا عن حكم الطبيب المسؤول. راجع كل جرعة قبل الاستخدام.</div>
     </section>
-    <section class="group"><h2>الأقسام</h2><div class="seccards">
-      ${D.sections.map((s) => {
-        const n = CARDS.filter((c) => c.sec === s.id).length;
-        return `<button class="seccard sec-${s.id}" data-go="sec/${s.id}">
-          <span class="seccard-ar">${esc(s.ar)}</span>
-          <span class="seccard-en">${esc(s.en)}</span>
-          <span class="seccard-n">${n} بطاقة</span>
-          <span class="seccard-hint">${esc(s.hint)}</span></button>`;
-      }).join('')}
-    </div></section>
     ${hot.length ? `<section class="group"><h2>الأكثر استخداماً على الشفت</h2><div class="list">${hot.map((c) => row(c, { sec: true })).join('')}</div></section>` : ''}
     ${fav.length ? `<section class="group"><h2>المفضلة عندك</h2><div class="list">${fav.map((c) => row(c, { sec: true })).join('')}</div></section>` : ''}
     ${rec.length ? `<section class="group"><h2>آخر ما فتحت</h2><div class="list">${rec.map((c) => row(c, { sec: true })).join('')}</div></section>` : ''}
@@ -942,10 +976,8 @@ function startApp() {
     <section class="group"><h2>فهارس سريعة</h2><div class="quick">
       <button class="qbtn" data-go="az">فهرس العروض A-Z</button>
       <button class="qbtn" data-go="dx">فهرس التشخيصات</button>
-      <button class="qbtn" data-go="tool">أداة الحالة</button>
-      <button class="qbtn" data-go="calcs">الحاسبات والمقاييس</button>
-      <button class="qbtn" data-go="learn">وضع التعلّم</button>
       <button class="qbtn" data-go="changes">اللي اتغير في الأدلة</button>
+      <button class="qbtn" data-go="about">عن المرجع والمصادر</button>
     </div></section>
     <footer class="foot">نسخة ${esc(D.v)} — مبني على ${CARDS.length} بطاقة. راجع <button class="link" data-go="about">عن المرجع والمصادر</button>.</footer>`;
   }
@@ -961,11 +993,16 @@ function startApp() {
     if (!s) return empty('قسم غير موجود');
     const mine = CARDS.filter((c) => c.sec === id);
     const bySpec = D.specs.map((sp) => ({ sp, n: mine.filter((c) => c.spec === sp.id).length })).filter((x) => x.n);
+    const full = mine.filter((c) => c.status !== 'stub').length;
     return filterBar() + `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / ${esc(s.ar)}</div>
       <h1 class="page">${esc(s.ar)} <span class="h-en">${esc(s.en)}</span></h1>
-      <p class="lead">${esc(s.hint)} — ${mine.length} بطاقة.</p>
-      <div class="quick">${bySpec.map((x) => `<button class="qbtn" data-go="spec/${x.sp.id}">${esc(x.sp.ar)} <b>${x.n}</b></button>`).join('')}</div>
-      <div class="list">${mine.map((c) => row(c, { spec: true })).join('')}</div>`;
+      <p class="lead">${esc(s.hint)} — ${mine.length} بطاقة، منها ${full} مكتوبة بالكامل.</p>
+      <section class="group"><h2>التخصصات <span class="h-en">${bySpec.length}</span></h2>
+        <div class="specgrid">${bySpec.map((x) => `<button class="specchip" data-go="spec/${x.sp.id}">
+          <span class="spec-code">${esc(x.sp.code)}</span><span class="spec-ar">${esc(x.sp.ar)}</span>
+          <span class="spec-n">${x.n}</span></button>`).join('')}</div></section>
+      <section class="group"><h2>كل بطاقات القسم <span class="h-en">${mine.length}</span></h2>
+        <div class="list">${mine.map((c) => row(c, { spec: true })).join('')}</div></section>`;
   }
 
   function viewSpec(id) {
@@ -1241,11 +1278,15 @@ function startApp() {
   /* ---------- calculators ---------- */
   function viewCalcs() {
     const cats = [...new Set(CALCS.map((c) => c.cat))];
-    return `<h1 class="page">الحاسبات والمقاييس <span class="h-en">${CALCS.length}</span></h1>
+    const nOf = (cat) => CALCS.filter((c) => c.cat === cat).length;
+    return `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / الحاسبات والمقاييس</div>
+      <h1 class="page">الحاسبات والمقاييس <span class="h-en">${CALCS.length}</span></h1>
       <p class="lead">كل حاسبة فيها المعادلة والتفسير والمصدر. النتيجة للاسترشاد، والقرار سريري.</p>
-      ${cats.map((cat) => {
+      <section class="group"><h2>الفئات <span class="h-en">${cats.length}</span></h2>
+        <div class="quick">${cats.map((cat, i) => `<button class="qbtn" data-act="catjump" data-id="${i}">${esc(cat)} <b>${nOf(cat)}</b></button>`).join('')}</div></section>
+      ${cats.map((cat, i) => {
         const items = CALCS.filter((c) => c.cat === cat);
-        return `<section class="group"><h2>${esc(cat)} <span class="h-en">${items.length}</span></h2><div class="list">
+        return `<section class="group" id="cat-${i}"><h2>${esc(cat)} <span class="h-en">${items.length}</span></h2><div class="list">
         ${items.map((c) => `<button class="row crow" data-go="calc/${c.id}">
           <span class="row-main"><span class="row-ar">${esc(c.ar)}</span>
           <span class="row-en">${esc(c.en || '')}</span></span><span class="chev">›</span></button>`).join('')}
@@ -1300,16 +1341,25 @@ function startApp() {
 
   function viewLearn() {
     const st = srsStats();
-    return `<h1 class="page">وضع التعلّم</h1>
+    return `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / وضع التعلّم</div>
+      <h1 class="page">وضع التعلّم <span class="h-en">Learn mode</span></h1>
       <p class="lead">نفس البطاقات اللي بتستخدمها في الشغل، بتراجعها بفواصل متباعدة واختبار قصير. التقدّم بيتخزن على جهازك بس.</p>
+      <section class="group"><h2>ابدأ من هنا</h2>
+        <div class="tiles">
+          <button class="tile t-learn" data-act="study-start"><span class="tile-ico">◎</span>
+            <span class="tile-txt"><span class="tile-ar">مراجعة البطاقات المستحقة</span>
+            <span class="tile-en">Due review</span><span class="tile-hint">بالفواصل المتباعدة</span></span>
+            <span class="tile-n">${st.dueNow || 0}</span><span class="chev">›</span></button>
+          <button class="tile t-learn" data-act="quiz-start"><span class="tile-ico">?</span>
+            <span class="tile-txt"><span class="tile-ar">اختبار قصير</span>
+            <span class="tile-en">Short quiz</span><span class="tile-hint">6 أسئلة من نفس البطاقات</span></span>
+            <span class="chev">›</span></button>
+        </div>
+      </section>
       <div class="stats">
         <div><b>${st.dueNow}</b><span>مستحقة للمراجعة</span></div>
         <div><b>${st.started}</b><span>بطاقة بدأت مراجعتها</span></div>
         <div><b>${st.boxes[3] + st.boxes[4] + st.boxes[5]}</b><span>في مراحل متقدمة</span></div>
-      </div>
-      <div class="quick">
-        <button class="qbtn big" data-act="study-start">ابدأ مراجعة (${st.dueNow || 'جديد'})</button>
-        <button class="qbtn big" data-act="quiz-start">اختبار قصير (6 أسئلة)</button>
       </div>
       <section class="group"><h2>إزاي بيشتغل</h2>
         <ul class="plain">
@@ -1472,6 +1522,31 @@ function startApp() {
   }
   const HOT = hotCards();
 
+  /* ---------- welcome search ---------- */
+  function wireHome() {
+    const h = document.getElementById('qhome');
+    if (!h) return;
+    h.value = S.q || '';
+    h.addEventListener('input', () => {
+      S.q = h.value;
+      S.results = search(S.q);
+      S.sel = 0;
+      const box = document.getElementById('homeres');
+      const tiles = document.getElementById('hometiles');
+      if (!box) return;
+      const q = String(S.q || '').trim();
+      if (!q) { box.innerHTML = ''; if (tiles) tiles.style.display = ''; return; }
+      if (tiles) tiles.style.display = 'none';
+      const hits = S.results.slice(0, 12);
+      box.innerHTML = `<div class="list">${hits.map((c) => row(c, { sec: true, spec: true })).join('') || empty('مفيش نتايج مطابقة. جرّب كلمة أعم أو اختصار إنجليزي.')}</div>`;
+      applyChrome(box);
+    });
+    h.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && S.results && S.results.length) { e.preventDefault(); go('card/' + S.results[0].id); }
+      else if (e.key === 'Escape') { h.value = ''; S.q = ''; S.results = []; render(); }
+    });
+  }
+
   /* ---------- render ---------- */
   function render() {
     const r = S.route;
@@ -1497,6 +1572,15 @@ function startApp() {
     }
     view.innerHTML = html;
     applyChrome(view);
+    const card = (r.name === 'card' || r.name === 'print') ? BYID.get(r.p.id) : null;
+    const tab = (r.name === 'home') ? 'home'
+      : (r.name === 'sec') ? (r.p.id === 'em' || r.p.id === 'cl' || r.p.id === 'ip' ? r.p.id : 'all')
+      : (r.name === 'calcs' || r.name === 'calc') ? 'calcs'
+      : (r.name === 'learn' || r.name === 'study' || r.name === 'quiz') ? 'learn'
+      : (r.name === 'tool') ? 'tool'
+      : card ? (card.sec || 'all') : 'all';
+    document.documentElement.setAttribute('data-tab', r.name === 'print' ? 'print' : tab);
+    wireHome();
     const navKey = r.name === 'home' ? 'home'
       : (r.name === 'calcs' || r.name === 'calc') ? 'calcs'
       : (r.name === 'learn' || r.name === 'study' || r.name === 'quiz') ? 'learn'
@@ -1602,6 +1686,11 @@ function startApp() {
         break;
       }
       case 'quiz-next': { if (S.quiz) { S.quiz.i++; S.quiz.picked = null; render(); } break; }
+      case 'catjump': {
+        const t = document.getElementById('cat-' + id);
+        if (t) { try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { t.scrollIntoView(); } catch (e2) {} } }
+        break;
+      }
       case 'azjump': {
         const t = document.getElementById('az-' + id);
         if (t) { try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { t.scrollIntoView(); } catch (e2) {} } }
