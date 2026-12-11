@@ -214,6 +214,19 @@ const UI_EN = {
   'حدود العينة الوريدية': 'Limits of a venous sample',
   'الأرقام ناقصة': 'Missing numbers',
   'اكتب pH وPCO₂ وHCO₃، والأداة تطلع الاضطراب الأساسي والتعويض المتوقع بمعادلته، وفجوة الأنيونات المصححة ونسبة الدلتا، وفي العينة الشريانية نسبة P/F وفرق الأكسجين السنخي-الشرياني.': 'Enter pH, PCO2 and HCO3. The tool gives the primary disorder, the expected compensation with its formula, the albumin-corrected anion gap and delta ratio, and for an arterial sample the P/F ratio and the alveolar-arterial gradient.',
+  'المفضلة': 'Favourites',
+  'الكروت والحاسبات اللي علّمتها': 'Cards and calculators you starred',
+  'الكروت': 'Cards',
+  'كل المفضلة': 'All favourites',
+  'شيل من المفضلة': 'Remove from favourites',
+  'افتح الطوارئ': 'Open emergency',
+  'افتح الحاسبات': 'Open calculators',
+  'اللي علّمته بنجمة ★ من الكروت والحاسبات. بيتخزن على جهازك، وبيفتح من غير نت.': 'What you starred with ★ across cards and calculators. Stored on your device, opens with no network.',
+  'المفضلة فاضية لسه': 'Nothing starred yet',
+  'افتح أي كارت حالة أو أي حاسبة، واضغط النجمة ☆ اللي جنب العنوان. أول ما تضغطها بتبقى ★ وتظهر هنا على طول.': 'Open any case card or any calculator and tap the ☆ star next to the title. It turns ★ and shows up here right away.',
+  'النجمة في كل كارت وفي كل حاسبة. ضغطة واحدة وخلاص، مفيش تأكيد ولا نافذة تطلعلك.': 'The star is on every card, every calculator and the case tool too. One tap and it is saved, with no confirmation and no dialog.',
+  'مفيش كروت في المفضلة لسه — النجمة موجودة في كل كارت حالة.': 'No cards starred yet — the star is on every case card.',
+  'مفيش حاسبات في المفضلة لسه — النجمة موجودة في كل حاسبة.': 'No calculators starred yet — the star is on every calculator.',
   'English version not available yet': 'English version not available yet',
   'كل فروع الطب في مكان واحد. اختار من هنا، وكل تاب بيفتح قوايمه.': 'All of medicine in one place. Pick a tab; each one opens its own lists.',
   'نزيف، صدمة، توقف قلب، إصابات': 'Bleeding, shock, cardiac arrest, trauma',
@@ -382,6 +395,7 @@ export function startApp() {
     theme: store.get('theme', 'light'),
     lang: store.get('lang', 'ar'),
     fav: new Set(store.get('fav', [])),
+    favc: new Set(store.get('favc', [])),
     recent: store.get('recent', []),
     rev: new Set(store.get('rev', [])),
     srs: store.get('srs', {}),
@@ -427,7 +441,7 @@ export function startApp() {
     applyChrome(document.body);
   }
 
-  function saveFav() { store.set('fav', [...S.fav]); }
+  function saveFav() { store.set('fav', [...S.fav]); store.set('favc', [...S.favc]); }
   function touch(id) {
     S.recent = [id].concat(S.recent.filter((x) => x !== id)).slice(0, 24);
     store.set('recent', S.recent);
@@ -480,6 +494,61 @@ export function startApp() {
       <span class="chev">›</span></button>`;
   }
 
+  /* ---------- favourites ---------- */
+  const favCalc = (id) => S.favc.has(id);
+  function starBtn(kind, id, on) {
+    const act = kind === 'calc' ? 'favc' : 'fav';
+    const lbl = on ? 'في المفضلة' : 'أضف للمفضلة';
+    return `<button class="star${on ? ' on' : ''}" data-act="${act}" data-id="${id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${esc(lbl)}" title="${esc(lbl)}"><span class="star-ico">${on ? '★' : '☆'}</span><span class="star-txt">${esc(lbl)}</span></button>`;
+  }
+  const favCards = () => [...S.fav].map((id) => BYID.get(id)).filter(Boolean);
+  const favCalcs = () => [...S.favc].map((id) => CALC.get(id)).filter(Boolean);
+  function favRowCard(c) {
+    return `<div class="favrow">
+      <button class="fav-main" data-go="card/${c.id}">
+        <span class="row-ar" data-noi18n>${md(c.pres.ar)}</span>
+        <span class="row-en">${esc(c.pres.en || '')}</span>
+        <span class="row-tags">${specBadge(c.spec)}${secBadge(c.sec)}</span>
+      </button>
+      <button class="fav-rm" data-act="fav-rm" data-kind="card" data-id="${c.id}" aria-label="شيل من المفضلة" title="شيل من المفضلة">✕</button>
+    </div>`;
+  }
+  function favRowCalc(k) {
+    const line = String(k.formula || '').replace(/\s+/g, ' ').trim();
+    return `<div class="favrow">
+      <button class="fav-main" data-go="calc/${k.id}">
+        <span class="row-ar">${esc(k.ar)}</span>
+        <span class="row-en">${esc(k.en || '')}</span>
+        <span class="row-tags"><span class="tag spec">${esc(k.cat)}</span><span class="row-hint" data-noi18n>${esc(line.slice(0, 64))}</span></span>
+      </button>
+      <button class="fav-rm" data-act="fav-rm" data-kind="calc" data-id="${k.id}" aria-label="شيل من المفضلة" title="شيل من المفضلة">✕</button>
+    </div>`;
+  }
+  function viewFav() {
+    const cs = favCards(), ks = favCalcs();
+    const total = cs.length + ks.length;
+    const head = `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / المفضلة</div>
+      <h1 class="page">المفضلة <span class="h-en">${total}</span></h1>
+      <p class="lead">اللي علّمته بنجمة ★ من الكروت والحاسبات. بيتخزن على جهازك، وبيفتح من غير نت.</p>`;
+    if (!total) {
+      return head + `<div class="fav-empty">
+        <div class="fe-star">★</div>
+        <h2>المفضلة فاضية لسه</h2>
+        <p>افتح أي كارت حالة أو أي حاسبة، واضغط النجمة ☆ اللي جنب العنوان. أول ما تضغطها بتبقى ★ وتظهر هنا على طول.</p>
+        <p>النجمة في كل كارت وفي كل حاسبة. ضغطة واحدة وخلاص، مفيش تأكيد ولا نافذة تطلعلك.</p>
+        <div class="quick">
+          <button class="qbtn" data-go="sec/em">افتح الطوارئ</button>
+          <button class="qbtn" data-go="calcs">افتح الحاسبات</button>
+        </div>
+      </div>`;
+    }
+    return head
+      + (cs.length ? `<section class="group"><h2>الكروت <span class="h-en">${cs.length}</span></h2><div class="list">${cs.map(favRowCard).join('')}</div></section>` : '')
+      + (ks.length ? `<section class="group"><h2>الحاسبات <span class="h-en">${ks.length}</span></h2><div class="list">${ks.map(favRowCalc).join('')}</div></section>` : '')
+      + (!cs.length ? `<p class="lead">مفيش كروت في المفضلة لسه — النجمة موجودة في كل كارت حالة.</p>` : '')
+      + (!ks.length ? `<p class="lead">مفيش حاسبات في المفضلة لسه — النجمة موجودة في كل حاسبة.</p>` : '');
+  }
+
   function viewHome() {
     const written = CARDS.filter((c) => c.status !== 'stub').length;
     const hot = HOT.filter(Boolean);
@@ -498,6 +567,7 @@ export function startApp() {
       <div class="kbd">/ أو Ctrl+K للبحث &middot; ↑↓ للتنقل &middot; Enter للفتح</div>
       ${resBox}
       <div class="tiles" id="hometiles"${q ? ' style="display:none"' : ''}>
+        ${tile('fav', '★', 'المفضلة', 'Favourites', 'الكروت والحاسبات اللي علّمتها', S.fav.size + S.favc.size)}
         ${tile('sec/em', '✚', 'الطوارئ', 'Emergency', 'نزيف، صدمة، توقف قلب، إصابات', secN('em'))}
         ${tile('sec/cl', '⌁', 'العيادات', 'Clinics', 'أعراض بتشوفها في العيادة', secN('cl'))}
         ${tile('sec/ip', '▤', 'الحالات المحجوزة', 'Inpatient', 'مرضى الداخلي والمتابعة', secN('ip'))}
@@ -515,7 +585,7 @@ export function startApp() {
       <div class="warn-line">مرجع تعليمي مساعد، مش بديل عن بروتوكول مكان عملك ولا عن حكم الطبيب المسؤول. راجع كل جرعة قبل الاستخدام.</div>
     </section>
     ${hot.length ? `<section class="group"><h2>الأكثر استخداماً على الشفت</h2><div class="list">${hot.map((c) => row(c, { sec: true })).join('')}</div></section>` : ''}
-    ${fav.length ? `<section class="group"><h2>المفضلة عندك</h2><div class="list">${fav.map((c) => row(c, { sec: true })).join('')}</div></section>` : ''}
+    ${(fav.length || S.favc.size) ? `<section class="group"><h2>المفضلة عندك <span class="h-en">${S.fav.size + S.favc.size}</span></h2><div class="list">${fav.map((c) => row(c, { sec: true })).join('')}${favCalcs().slice(0, 3).map((k) => `<button class="row crow" data-go="calc/${k.id}"><span class="row-main"><span class="row-ar">${esc(k.ar)}</span><span class="row-en">${esc(k.en || '')}</span></span><span class="chev">›</span></button>`).join('')}</div><div class="quick"><button class="qbtn" data-go="fav">كل المفضلة</button></div></section>` : ''}
     ${rec.length ? `<section class="group"><h2>آخر ما فتحت</h2><div class="list">${rec.map((c) => row(c, { sec: true })).join('')}</div></section>` : ''}
     <section class="group"><h2>التخصصات</h2><div class="specgrid">
       ${D.specs.map((s) => `<button class="specchip" data-go="spec/${s.id}">
@@ -609,7 +679,7 @@ export function startApp() {
         ${bodyCard.scope ? `<p class="scope" data-noi18n>${md(bodyCard.scope)}</p>` : ''}
         ${(S.lang === 'en' && !EN && c.status !== 'stub') ? '<div class="en-note">English version not available yet — showing the Arabic card.</div>' : ''}
         <div class="card-actions">
-          <button class="act${fav ? ' on' : ''}" data-act="fav" data-id="${c.id}">${fav ? '★ في المفضلة' : '☆ أضف للمفضلة'}</button>
+          ${starBtn('card', c.id, fav)}
           <button class="act${rev ? ' on' : ''}" data-act="rev" data-id="${c.id}">${rev ? '✓ راجعتها' : '☐ علّم كمراجَعة'}</button>
           <button class="act" data-go="print/${c.id}">⎙ نسخة للطباعة</button>
         </div>
@@ -1179,7 +1249,7 @@ export function startApp() {
       }
     }
     return `<div class="crumb"><button class="link" data-go="calcs">الحاسبات</button> / تفسير غازات الدم</div>
-      <h1 class="page">تفسير غازات الدم <span class="h-en">ABG / VBG</span></h1>
+      <div class="page-head"><h1 class="page">تفسير غازات الدم <span class="h-en">ABG / VBG</span></h1>${starBtn('calc', 'abg', favCalc('abg'))}</div>
       <p class="lead">اكتب pH وPCO₂ وHCO₃، والأداة تطلع الاضطراب الأساسي والتعويض المتوقع بمعادلته، وفجوة الأنيونات المصححة ونسبة الدلتا، وفي العينة الشريانية نسبة P/F وفرق الأكسجين السنخي-الشرياني.</p>
       <div class="tool-sec"><h2>نوع العينة</h2>
         <div class="chips big">
@@ -1248,7 +1318,7 @@ export function startApp() {
       return `<label class="field"><span>${esc(inp.ar)}</span><select data-k="${inp.k}">${inp.opts.map((o) => `<option value="${esc(String(o[1]))}">${esc(o[0])}</option>`).join('')}</select></label>`;
     }).join('');
     return `<div class="crumb"><button class="link" data-go="calcs">الحاسبات</button> / ${esc(k.cat)}</div>
-      <h1 class="page">${esc(k.ar)} <span class="h-en">${esc(k.en)}</span></h1>
+      <div class="page-head"><h1 class="page">${esc(k.ar)} <span class="h-en">${esc(k.en)}</span></h1>${starBtn('calc', k.id, favCalc(k.id))}</div>
       <div class="calc-grid">${inputs}</div>
       <button class="act primary" data-act="calc-run" data-id="${k.id}">احسب</button>
       <div id="calc-out" class="calc-out"></div>
@@ -1525,7 +1595,8 @@ export function startApp() {
   }
 
   /* ---------- render ---------- */
-  function render() {
+  function render(keepScroll) {
+    const keepY = keepScroll ? (window.scrollY || window.pageYOffset || 0) : 0;
     const r = S.route;
     let html = '';
     switch (r.name) {
@@ -1538,6 +1609,7 @@ export function startApp() {
       case 'az': html = viewAZ(); break;
       case 'dx': html = r.p.id ? viewDxTerm(r.p.id) : viewDx(); break;
       case 'calcs': html = viewCalcs(); break;
+      case 'fav': html = viewFav(); break;
       case 'abg': html = viewABG(); break;
       case 'calc': html = viewCalc(r.p.id); break;
       case 'learn': html = viewLearn(); break;
@@ -1554,6 +1626,7 @@ export function startApp() {
     const tab = (r.name === 'home') ? 'home'
       : (r.name === 'sec') ? (r.p.id === 'em' || r.p.id === 'cl' || r.p.id === 'ip' ? r.p.id : 'all')
       : (r.name === 'calcs' || r.name === 'calc' || r.name === 'abg') ? 'calcs'
+      : (r.name === 'fav') ? 'fav'
       : (r.name === 'learn' || r.name === 'study' || r.name === 'quiz') ? 'learn'
       : (r.name === 'tool') ? 'tool'
       : card ? (card.sec || 'all') : 'all';
@@ -1562,13 +1635,14 @@ export function startApp() {
     wireTool();
     wireABG();
     const navKey = r.name === 'home' ? 'home'
-      : (r.name === 'calcs' || r.name === 'calc') ? 'calcs'
+      : (r.name === 'fav') ? 'fav'
+      : (r.name === 'calcs' || r.name === 'calc' || r.name === 'abg') ? 'calcs'
       : (r.name === 'learn' || r.name === 'study' || r.name === 'quiz') ? 'learn'
       : (r.name === 'specs' || r.name === 'spec' || r.name === 'sec') ? 'specs'
       : r.name === 'tool' ? 'tool' : '';
     const navs = document.querySelectorAll('[data-nav]');
     for (let i = 0; i < navs.length; i++) navs[i].classList.toggle('on', navs[i].getAttribute('data-nav') === navKey);
-    try { window.scrollTo(0, 0); } catch (e) {}
+    try { window.scrollTo(0, keepY); } catch (e) {}
   }
 
   /* ---------- toast ---------- */
@@ -1633,7 +1707,16 @@ export function startApp() {
       }
       case 'fav': {
         if (S.fav.has(id)) S.fav.delete(id); else S.fav.add(id);
-        saveFav(); render(); break;
+        saveFav(); render(true); break;
+      }
+      case 'favc': {
+        if (S.favc.has(id)) S.favc.delete(id); else S.favc.add(id);
+        saveFav(); render(true); break;
+      }
+      case 'fav-rm': {
+        const kind = el.getAttribute('data-kind');
+        if (kind === 'calc') S.favc.delete(id); else S.fav.delete(id);
+        saveFav(); render(true); break;
       }
       case 'rev': {
         if (S.rev.has(id)) S.rev.delete(id); else S.rev.add(id);
