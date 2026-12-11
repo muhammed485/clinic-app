@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="app.css?v=2026.12.11-2b46e761">
+<link rel="stylesheet" href="app.css?v=2026.12.11-526ba1f7">
 </head>
 <body>
 <div class="app">
@@ -34,6 +34,7 @@
       <button data-go="about"><span class="si">ⓘ</span> عن المرجع والمصادر</button>
     </nav>
     <div class="sidefoot">
+      <button class="act langbtn" data-act="lang" aria-label="اللغة / Language">EN</button>
       <button class="act" data-act="theme">الوضع الليلي / النهاري</button>
       <div class="side-note">مرجع تعليمي مساعد. راجع بروتوكول مكان عملك قبل أي قرار أو جرعة.</div>
     </div>
@@ -43,6 +44,7 @@
       <div class="topbar-row">
         <div class="brand">مرجع الأطباء<small>Clinical Reference</small></div>
         <div style="flex:1"></div>
+        <button class="act langbtn" data-act="lang" aria-label="اللغة / Language">EN</button>
         <button class="act" data-act="theme" aria-label="الوضع الليلي">◐</button>
       </div>
       <div class="searchbox" style="margin-top:10px">
@@ -63,14 +65,16 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script src="data-1.js?v=2026.12.11-2b46e761"></script>
-<script src="data-2.js?v=2026.12.11-2b46e761"></script>
-<script src="data-3.js?v=2026.12.11-2b46e761"></script>
-<script src="data-4.js?v=2026.12.11-2b46e761"></script>
-<script src="data-5.js?v=2026.12.11-2b46e761"></script>
-<script src="data-6.js?v=2026.12.11-2b46e761"></script>
+<script src="data-1.js?v=2026.12.11-526ba1f7"></script>
+<script src="data-2.js?v=2026.12.11-526ba1f7"></script>
+<script src="data-3.js?v=2026.12.11-526ba1f7"></script>
+<script src="data-4.js?v=2026.12.11-526ba1f7"></script>
+<script src="data-5.js?v=2026.12.11-526ba1f7"></script>
+<script src="data-6.js?v=2026.12.11-526ba1f7"></script>
+<script src="data-7.js?v=2026.12.11-526ba1f7"></script>
+<script src="data-8.js?v=2026.12.11-526ba1f7"></script>
 <script>window.__MEDREF__ = JSON.parse(window.__MEDREF_PARTS__.join(''));</script>
-<script src="app.js?v=2026.12.11-2b46e761"></script>
+<script src="app.js?v=2026.12.11-526ba1f7"></script>
 <script>
   if ('serviceWorker' in navigator) {
     try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}

@@ -490,6 +490,217 @@ const CALCS = [
 
 /* ui.js — the whole app. Reads window.__MEDREF__ (cards, specs, sections, images). */
 
+/* ---------- interface language ----------
+   Arabic is the default and the primary language. Every piece of app chrome
+   (navigation, buttons, headings, filters, calculator labels, placeholders)
+   has an English string in UI_EN below; card content stays Arabic and is
+   never touched by this pass (content nodes carry data-noi18n). */
+const UI_EN = {
+  'مرجع الأطباء': 'Clinical Reference',
+  'الرئيسية': 'Home',
+  'الأقسام': 'Sections',
+  'الطوارئ': 'Emergency',
+  'العيادات': 'Clinics',
+  'الحالات المحجوزة': 'Inpatient',
+  'تصفح': 'Browse',
+  'كل التخصصات': 'All specialties',
+  'فهرس العروض': 'Presentation index',
+  'فهرس العروض A-Z': 'Presentation index A-Z',
+  'فهرس التشخيصات': 'Diagnosis index',
+  'أداة الحالة': 'Case tool',
+  'الحاسبات والمقاييس': 'Calculators & scores',
+  'الحاسبات': 'Calculators',
+  'وضع التعلّم': 'Learn mode',
+  'التعلّم': 'Learn',
+  'المرجع': 'Reference',
+  'اللي اتغير في الأدلة': 'What changed in the guidelines',
+  'عن المرجع والمصادر': 'About & sources',
+  'عن المرجع': 'About',
+  'الوضع الليلي / النهاري': 'Dark / light mode',
+  'الوضع الليلي': 'Dark mode',
+  'الوضع النهاري': 'Light mode',
+  'التخصصات': 'Specialties',
+  'الحالة': 'Case',
+  'حاسبات': 'Calculators',
+  'تعلّم': 'Learn',
+  'ابحث: عرض، تشخيص، اختصار (SOB، ACS، DKA)…': 'Search: presentation, diagnosis, abbrev…',
+  '/ أو Ctrl+K للبحث · ↑↓ للتنقل · Enter للفتح': '/ or Ctrl+K to search · ↑↓ to move · Enter to open',
+  'مرجع تعليمي مساعد. راجع بروتوكول مكان عملك قبل أي قرار أو جرعة.': 'Educational aid. Check your local protocol before any decision or dose.',
+  'بحث': 'Search',
+  'ابحث': 'Search',
+  'اكتب اسم عرض أو تشخيص أو اختصار (SOB، ACS، DKA) بالعربي أو الإنجليزي.': 'Type a presentation, diagnosis or abbreviation (SOB, ACS, DKA) in Arabic or English.',
+  'كل فروع الطب في مكان واحد: بطاقة لكل عرض، مقسومة على الطوارئ والعيادات والحالات المحجوزة. عربي مع المصطلح الإنجليزي، ويشتغل بدون إنترنت.': 'Every branch of medicine in one place: a card per presentation, split across Emergency, Clinics and Inpatient. Arabic with the English term, and it works offline.',
+  'بطاقة': 'cards',
+  'مكتوبة بالكامل': 'written in full',
+  'حاسبة ومقياس': 'calculators & scores',
+  'تخصص': 'specialties',
+  'مرجع تعليمي مساعد، مش بديل عن بروتوكول مكان عملك ولا عن حكم الطبيب المسؤول. راجع كل جرعة قبل الاستخدام.': 'Educational aid, not a substitute for your local protocol or the judgement of the responsible clinician. Check every dose before use.',
+  'الأكثر استخداماً على الشفت': 'Most used on shift',
+  'المفضلة عندك': 'Your favourites',
+  'آخر ما فتحت': 'Recently opened',
+  'فهارس سريعة': 'Quick indexes',
+  'قسم غير موجود': 'Section not found',
+  'تخصص غير موجود': 'Specialty not found',
+  'البطاقة غير موجودة': 'Card not found',
+  'الحاسبة غير موجودة': 'Calculator not found',
+  'العرض': 'Presentation',
+  'في المفضلة': 'In favourites',
+  'أضف للمفضلة': 'Add to favourites',
+  'راجعتها': 'Reviewed',
+  'علّم كمراجَعة': 'Mark for review',
+  'نسخة للطباعة': 'Print view',
+  'اطبع / احفظ PDF': 'Print / save PDF',
+  'رجوع للبطاقة': 'Back to card',
+  'في المتصفح: اطبع ← اختر "حفظ كـ PDF".': 'In the browser: print → choose "Save as PDF".',
+  'مبدئية': 'stub',
+  'أول تقييم': 'First assessment',
+  'في الاستقبال، أول 5 دقايق': 'In reception, first 5 minutes',
+  'الخطوات': 'Steps',
+  'بالترتيب': 'in order',
+  'أعلام حمراء': 'Red flags',
+  'لا تتأخر': 'do not delay',
+  'الفحوصات وتفسيرها': 'Workup & interpretation',
+  'العلاج بالجرعات': 'Treatment with doses',
+  'النص من البروتوكول — مفيش وصفة تلقائية': 'protocol text — no automatic prescription',
+  'القرار': 'Disposition',
+  'دخول / تحويل / عناية': 'admit / refer / critical care',
+  'امتى يتحول لطوارئ': 'When to escalate to emergency',
+  'المراقبة': 'Monitoring',
+  'المضافات': 'Additions',
+  'المضاعفات': 'Complications',
+  'معايير الخروج': 'Discharge criteria',
+  'المتابعة': 'Follow-up',
+  'نقاط حرجة وأخطاء شائعة': 'Pitfalls & common errors',
+  'تشخيصات محتملة': 'Possible diagnoses',
+  'بطاقات مكتوبة في نفس التخصص': 'Written cards in this specialty',
+  'صور ومخططات': 'Images & diagrams',
+  'حاسبات مرتبطة': 'Related calculators',
+  'بطاقات مرتبطة': 'Related cards',
+  'المصدر:': 'Source:',
+  'غير محدد': 'not specified',
+  'آخر مراجعة للمحتوى:': 'Content last reviewed:',
+  '(من نسخة الطوارئ والعناية السابقة)': '(from the earlier ER/ICU build)',
+  'راجع البطاقة دي على بروتوكول مكان عملك وعلى أحدث إصدار من الدليل قبل الاستخدام. لو الدليل بيتغير في نقطة أو جرعة، القيمة الأساسية هنا هي المرجع المذكور، والاختلاف بيتكتب في البطاقة.': 'Check this card against your local protocol and the latest edition of the guideline before use. If the guideline changes a point or a dose, the value here is the cited reference and the difference is noted in the card.',
+  'البطاقة دي لسه مبدئية': 'This card is still a stub',
+  'العرض والتشخيصات المحتملة متسجلين، لكن الخطوات والجرعات والفحوصات لسه مش مكتوبة. البطاقة بتظهر في البحث والفهارس عشان متبقاش ناقصة من الهيكل، ومش المفروض تُستخدم كمرجع سريري قبل ما تتكتب وتراجع.': 'The presentation and possible diagnoses are recorded, but the steps, doses and workup are not written yet. The card appears in search and indexes so the structure is complete; do not use it as a clinical reference before it is written and reviewed.',
+  'التخصص:': 'Specialty:',
+  'القسم:': 'Section:',
+  'نتائج البحث': 'Search results',
+  'عن ': 'for ',
+  ' — اختار بالسهم ثم Enter.': ' — pick with the arrow keys, then Enter.',
+  'مفيش نتايج مطابقة. جرّب كلمة أعم أو اختصار إنجليزي.': 'No matches. Try a broader word or an English abbreviation.',
+  'عرض. الترتيب على الاسم الإنجليزي، والعربي ظاهر مع كل عرض.': 'presentations. Sorted by English name; the Arabic appears with each one.',
+  'مصطلح. اضغط على أي مصطلح تشوف البطاقات اللي بتوصله.': 'terms. Tap a term to see the cards it leads to.',
+  'اختار العرض الأساسي، وبعدين العلامات الموجودة. الأداة بترتب البطاقات القريبة وتقول قوة التطابق بكلمة، وبعدها تفتح البطاقة وتقرأ خطواتها وعلاجها بنفسك.': 'Pick the main presentation, then the findings present. The tool ranks the nearest cards and states the match strength as a word, then you open the card and read its steps and treatment yourself.',
+  '1. العرض الأساسي': '1. Main presentation',
+  '2. العلامات الموجودة': '2. Findings present',
+  'اعرض الاحتمالات': 'Show possibilities',
+  'امسح': 'Clear',
+  'الاحتمالات المرشحة': 'Candidate possibilities',
+  'الترتيب على أساس تطابق العرض والعلامات مع نص البطاقة. القوة وصفية (قوي/متوسط/ضعيف) ومش نسبة احتمال.': 'Ranked by how well the presentation and findings match the card text. Strength is descriptive (strong/moderate/weak), not a probability.',
+  'تطابق قوي': 'strong match',
+  'متوسط': 'moderate',
+  'ضعيف': 'weak',
+  'علامات متطابقة:': 'Matched findings:',
+  'مفيش بطاقات مطابقة. جرّب علامة أقل أو عرض أعم.': 'No matching cards. Try one fewer finding or a broader presentation.',
+  'كل حاسبة فيها المعادلة والتفسير والمصدر. النتيجة للاسترشاد، والقرار سريري.': 'Each calculator shows the formula, interpretation and source. The result is guidance; the decision is clinical.',
+  'احسب': 'Calculate',
+  'المعادلة': 'Formula',
+  'التفسير': 'Interpretation',
+  'ملاحظة': 'Note',
+  'الحاسبة أداة حساب فقط. راجع القيم والوحدات قبل الاعتماد عليها، والأولوية لحكم الطبيب المسؤول.': 'A calculator is an arithmetic tool only. Check the values and units before relying on it; the responsible clinician decides.',
+  'أقل من': 'under',
+  'من': 'from',
+  'نفس البطاقات اللي بتستخدمها في الشغل، بتراجعها بفواصل متباعدة واختبار قصير. التقدّم بيتخزن على جهازك بس.': 'The same cards you use at work, reviewed at spaced intervals with a short quiz. Progress is stored on your device only.',
+  'مستحقة للمراجعة': 'due for review',
+  'بطاقة بدأت مراجعتها': 'cards started',
+  'في مراحل متقدمة': 'in later stages',
+  'اختبار قصير (6 أسئلة)': 'Short quiz (6 questions)',
+  'إزاي بيشتغل': 'How it works',
+  'كل بطاقة بتتراجع على فترات: يوم، 3 أيام، أسبوع، 16 يوم، 35 يوم. لو قلت "صعبة" بترجع أقرب.': 'Each card comes back at increasing intervals: 1 day, 3 days, 1 week, 16 days, 35 days. If you mark it hard, it returns sooner.',
+  'الاختبار بيتولد من نفس البطاقات: أعلام حمراء، وعرض يوصلك للبطاقة الصح.': 'The quiz is generated from the same cards: red flags, and a presentation that leads you to the right card.',
+  'مفيش بيانات مرضى ولا حساب على السيرفر. التقدّم محلي على المتصفح.': 'No patient data and no server account. Progress is local to the browser.',
+  'مراجعة': 'Review',
+  'مفيش بطاقات مستحقة دلوقتي. ارجع بعدين أو ابدأ اختبار.': 'Nothing due right now. Come back later or start a quiz.',
+  'رجوع': 'Back',
+  'افتح البطاقة كاملة': 'Open the full card',
+  'أعرفها': 'I know it',
+  'صعبة': 'Hard',
+  'أظهر الإجابة': 'Show answer',
+  'النتيجة': 'Result',
+  'الأسئلة اللي غلطت فيها بترجع في المراجعة القادمة.': 'Questions you got wrong come back in the next review.',
+  'اختبار جديد': 'New quiz',
+  'التالي': 'Next',
+  'صح.': 'Correct.',
+  'الإجابة الصح مظللة.': 'The right answer is highlighted.',
+  'مفيش أسئلة كفاية دلوقتي (محتاج بطاقات مكتوبة).': 'Not enough questions yet (needs written cards).',
+  'الصفحة دي متولدة من بيانات المصادر جوه البطاقات نفسها، مش مكتوبة بخط اليد. كل بطاقة بتذكر اسم الدليل وإصداره، والصفحة بتجمعها حسب التخصص.': 'This page is generated from the source metadata inside the cards themselves, not written by hand. Every card names its guideline and edition; the page groups them by specialty.',
+  'الإصدارات دي هي اللي البطاقة اتبنت عليها. لو دليل جديد صدر بعد كده، راجعه قبل الاعتماد على البطاقة.': 'These are the editions the cards were built on. If a newer guideline has since been published, check it before relying on the card.',
+  'مرجع سريري عربي/إنجليزي لكل فروع الطب، مقسوم على ثلاثة أماكن: الطوارئ، العيادات، والحالات المحجوزة. منظم بالعرض اللي المريض بيجي بيه مش بالتشخيص.': 'An Arabic/English clinical reference across every branch of medicine, split by where you are: Emergency, Clinics, Inpatient. Organised by the presentation the patient arrives with, not by diagnosis.',
+  'الأرقام': 'The numbers',
+  'بطاقة في الهيكل': 'cards in the structure',
+  'مبدئية (محتوى لسه)': 'stubs (content pending)',
+  'حاسبة': 'calculators',
+  'قواعد السلامة': 'Safety rules',
+  'مفيش وصفة تلقائية: البطاقة بتعرض نص العلاج بالجرعات من البروتوكول، والقرار للطبيب.': 'No automatic prescription: the card shows the protocol treatment text with doses; the decision is the clinician\'s.',
+  'مفيش بيانات مرضى، ومفيش أي شيء بيطلع من الجهاز.': 'No patient data, and nothing leaves the device.',
+  'مفيش سياسة محلية مخترعة ولا توفر أدوية مفترض: لو البطاقة بتذكر بديل، بتبقى من الدليل نفسه.': 'No invented local policy and no assumed drug availability: any alternative named in a card comes from the guideline itself.',
+  'لو الأدلة اختلفت في جرعة أو حد، البطاقة بتذكر القيمة الأساسية والاختلاف.': 'Where guidelines differ on a dose or threshold, the card states the primary value and the difference.',
+  'كل بطاقة فيها سطر مصدر وإصدار وتاريخ مراجعة، وسطر "راجع بروتوكول مكان عملك".': 'Every card carries a source line with edition and review date, plus the "check your local protocol" line.',
+  'إزاي بنتبني': 'How it is built',
+  'المحتوى منفصل عن التطبيق: ملف لكل تخصص، وكل بطاقة سجل واحد بنفس الحقول. التطبيق بيتبني من الملفات.': 'Content is separate from the app: one file per specialty, each card a single record with the same fields. The app is built from those files.',
+  'البطاقة المبدئية بتظهر باسمها وعرضها وتشخيصاتها، ومكتوب عليها إنها لسه مش مكتوبة.': 'A stub card shows its name, presentation and diagnoses, and says plainly that it is not written yet.',
+  'الصور: مخططات مرسومة داخلياً، وصور بترخيص مفتوح مع ذكر المصدر والترخيص تحت كل صورة.': 'Images: diagrams drawn in-house, and openly licensed images with source and licence under each one.',
+  'على الجهاز': 'On your device',
+  'النسخة المنشورة بتشتغل أونلاين، والنسخة المستقلة (ملف واحد) بتشتغل بدون إنترنت.': 'The published build runs online; the standalone single-file build runs offline.',
+  'المفضلة والتقدّم في المراجعة بيتخزنوا على جهازك، ومش بيتزامنوا بين الأجهزة.': 'Favourites and review progress are stored on your device and do not sync between devices.',
+  'اختيار التخصص بيفتح بطاقاته مقسومة على الأقسام الثلاثة. الرقم بيبين المكتوب من إجمالي البطاقات.': 'Choosing a specialty opens its cards split across the three sections. The number shows how many are written out of the total.',
+  'كمّل كل الحقول بقيم صحيحة.': 'Fill every field with a valid value.',
+  'مش قادر أحسب بالقيم دي. راجع الوحدات.': 'Cannot compute with these values. Check the units.',
+  'النتيجة غير محدودة — راجع القيم (مثلاً القسمة على صفر).': 'Result is not finite — check the values (e.g. division by zero).',
+  'الطباعة متاحة في النسخة المستقلة أو من متصفحك (اطبع ← حفظ كـ PDF).': 'Printing is available in the standalone build or from your browser (print → save as PDF).',
+  '★ في المفضلة': '★ In favourites',
+  '☆ أضف للمفضلة': '☆ Add to favourites',
+  '✓ راجعتها': '✓ Reviewed',
+  '☐ علّم كمراجَعة': '☐ Mark for review',
+  '⎙ نسخة للطباعة': '⎙ Print view',
+  '⎙ اطبع / احفظ PDF': '⎙ Print / save PDF',
+  '← رجوع للبطاقة': '← Back to card',
+  'اختبار قصير': 'Short quiz',
+  'English version not available yet': 'English version not available yet'
+};
+
+/* count- and date-bearing chrome lines, matched by pattern */
+const UI_RX = [
+  [/^(\d+) بطاقة$/, '$1 cards'],
+  [/^(\d+) بطاقة، منها (\d+) مكتوبة بالكامل\. البطاقات المبدئية بتوضح العرض والتشخيصات المحتملة، والمحتوى الكامل بيتضاف تدريجياً\.$/, '$1 cards, $2 of them written in full. Stub cards show the presentation and possible diagnoses; full content is being added in stages.'],
+  [/^(\d+) عرض\. الترتيب على الاسم الإنجليزي، والعربي ظاهر مع كل عرض\.$/, '$1 presentations. Sorted by English name; the Arabic appears with each one.'],
+  [/^(\d+) مصطلح\. اضغط على أي مصطلح تشوف البطاقات اللي بتوصله\.$/, '$1 terms. Tap a term to see the cards it leads to.'],
+  [/^نسخة (.*) — مبني على (\d+) بطاقة\. راجع عن المرجع والمصادر\.$/, 'Version $1 — built on $2 cards. See About & sources.'],
+  [/^(\d+) من (\d+)$/, '$1 of $2'],
+  [/^(\d+) من (\d+) — صح (\d+)$/, '$1 of $2 — correct $3'],
+  [/^مراجعة (.*)$/, 'Reviewed $1'],
+  [/^من (\d+)$/, 'of $1'],
+  [/^ابدأ مراجعة \((.*)\)$/, 'Start review ($1)'],
+  [/^اختبار قصير \((\d+) أسئلة\)$/, 'Short quiz ($1 questions)'],
+  [/^(\d+) بطاقة\.$/, '$1 cards.'],
+  [/^عن «(.*)» — اختار بالسهم ثم Enter\.$/, 'For "$1" — pick with the arrow keys, then Enter.'],
+  [/^(\d+) بطاقة في الهيكل$/, '$1 cards in the structure'],
+  [/^إصدار (.*)$/, 'edition $1']
+];
+
+function uiTranslate(src, lang) {
+  if (lang !== 'en') return src;
+  const raw = String(src);
+  const k = raw.trim();
+  if (!k) return raw;
+  if (Object.prototype.hasOwnProperty.call(UI_EN, k)) return raw.replace(k, UI_EN[k]);
+  for (let i = 0; i < UI_RX.length; i++) {
+    if (UI_RX[i][0].test(k)) return k.replace(UI_RX[i][0], UI_RX[i][1]);
+  }
+  return raw;
+}
+
 function startApp() {
   const D = window.__MEDREF__ || { cards: [], specs: [], sections: [], imgs: [] };
   const $ = (s, r) => (r || document).querySelector(s);
@@ -604,6 +815,7 @@ function startApp() {
   const S = {
     q: '', sel: 0, results: [], route: { name: 'home', p: {} },
     theme: store.get('theme', 'light'),
+    lang: store.get('lang', 'ar'),
     fav: new Set(store.get('fav', [])),
     recent: store.get('recent', []),
     rev: new Set(store.get('rev', [])),
@@ -611,6 +823,44 @@ function startApp() {
     quiz: null
   };
   document.documentElement.setAttribute('data-theme', S.theme);
+
+  /* ---------- language switching ---------- */
+  const T = (ar) => uiTranslate(ar, S.lang);
+  function applyChrome(root) {
+    if (!root) return;
+    const tw = document.createTreeWalker(root, 4, null);
+    const nodes = [];
+    while (tw.nextNode()) nodes.push(tw.currentNode);
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const p = n.parentElement;
+      if (!p || (p.closest && p.closest('[data-noi18n]'))) continue;
+      const tag = (p.tagName || '').toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE') continue;
+      if (n.__ar == null) n.__ar = n.nodeValue;
+      const want = S.lang === 'en' ? uiTranslate(n.__ar, 'en') : n.__ar;
+      if (n.nodeValue !== want) n.nodeValue = want;
+    }
+    const els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[aria-label],[title]') : [];
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      for (const a of ['placeholder', 'aria-label', 'title']) {
+        const cur = el.getAttribute(a);
+        if (cur == null) continue;
+        const store_key = '__ar_' + a;
+        if (el[store_key] == null) el[store_key] = cur;
+        const want = S.lang === 'en' ? uiTranslate(el[store_key], 'en') : el[store_key];
+        if (cur !== want) el.setAttribute(a, want);
+      }
+    }
+  }
+  function applyLang() {
+    document.documentElement.setAttribute('data-lang', S.lang);
+    document.documentElement.setAttribute('dir', S.lang === 'en' ? 'ltr' : 'rtl');
+    const lb = document.querySelectorAll('[data-act="lang"]');
+    for (let i = 0; i < lb.length; i++) lb[i].textContent = S.lang === 'en' ? 'ع' : 'EN';
+    applyChrome(document.body);
+  }
 
   function saveFav() { store.set('fav', [...S.fav]); }
   function touch(id) {
@@ -647,7 +897,7 @@ function startApp() {
     const o = opts || {};
     const sub = o.en === false ? '' : `<div class="row-en">${esc(c.pres.en || '')}</div>`;
     return `<button class="row" data-go="card/${c.id}">
-      <span class="row-main"><span class="row-ar">${md(c.pres.ar)}</span>${sub}
+      <span class="row-main"><span class="row-ar" data-noi18n>${md(c.pres.ar)}</span>${sub}
       <span class="row-tags">${o.sec ? secBadge(c.sec) : ''}${o.spec ? specBadge(c.spec) : ''}${stubTag(c)}</span></span>
       <span class="chev">›</span></button>`;
   }
@@ -700,12 +950,18 @@ function startApp() {
     <footer class="foot">نسخة ${esc(D.v)} — مبني على ${CARDS.length} بطاقة. راجع <button class="link" data-go="about">عن المرجع والمصادر</button>.</footer>`;
   }
 
+  function filterBar() {
+    const cur = S.route;
+    const chip = (go, label, on) => `<button class="fchip${on ? ' on' : ''}" data-go="${go}">${label}</button>`;
+    const allOn = cur.name === 'specs';
+    return `<div class="filterbar">${chip('', T('الرئيسية'), cur.name === 'home')}${chip('sec/em', T('الطوارئ'), cur.p.id === 'em')}${chip('sec/cl', T('العيادات'), cur.p.id === 'cl')}${chip('sec/ip', T('الحالات المحجوزة'), cur.p.id === 'ip')}${chip('specs', T('كل التخصصات'), allOn)}</div>`;
+  }
   function viewSection(id) {
     const s = SEC.get(id);
     if (!s) return empty('قسم غير موجود');
     const mine = CARDS.filter((c) => c.sec === id);
     const bySpec = D.specs.map((sp) => ({ sp, n: mine.filter((c) => c.spec === sp.id).length })).filter((x) => x.n);
-    return `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / ${esc(s.ar)}</div>
+    return filterBar() + `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / ${esc(s.ar)}</div>
       <h1 class="page">${esc(s.ar)} <span class="h-en">${esc(s.en)}</span></h1>
       <p class="lead">${esc(s.hint)} — ${mine.length} بطاقة.</p>
       <div class="quick">${bySpec.map((x) => `<button class="qbtn" data-go="spec/${x.sp.id}">${esc(x.sp.ar)} <b>${x.n}</b></button>`).join('')}</div>
@@ -717,7 +973,7 @@ function startApp() {
     if (!sp) return empty('تخصص غير موجود');
     const mine = CARDS.filter((c) => c.spec === id);
     const full = mine.filter((c) => c.status !== 'stub').length;
-    return `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / ${esc(sp.ar)}</div>
+    return filterBar() + `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / ${esc(sp.ar)}</div>
       <h1 class="page">${esc(sp.ar)} <span class="h-en">${esc(sp.en)}</span></h1>
       <p class="lead">${mine.length} بطاقة، منها ${full} مكتوبة بالكامل. البطاقات المبدئية بتوضح العرض والتشخيصات المحتملة، والمحتوى الكامل بيتضاف تدريجياً.</p>
       ${D.sections.map((s) => {
@@ -750,6 +1006,9 @@ function startApp() {
   function viewCard(id) {
     const c = BYID.get(id);
     if (!c) return empty('البطاقة غير موجودة');
+    const EN = c.en || null;
+    const useEn = S.lang === 'en' && !!EN;
+    const bodyCard = useEn ? Object.assign({}, c, EN) : c;
     touch(id);
     const sp = SPEC.get(c.spec) || {};
     const fav = S.fav.has(c.id);
@@ -759,8 +1018,9 @@ function startApp() {
         <div class="chips">${specBadge(c.spec)}${secBadge(c.sec)}${c.status === 'stub' ? '<span class="tag stub">مبدئية</span>' : ''}${rev ? '<span class="tag ok">راجعتها</span>' : ''}</div>
         <h1>${md(c.title.ar || c.pres.ar)}</h1>
         <div class="h-en big">${esc(c.title.en || c.pres.en || '')}</div>
-        <div class="pres-line"><span class="lbl">العرض</span> ${esc(c.pres.ar)}${c.pres.en ? ' — ' + esc(c.pres.en) : ''}</div>
-        ${c.scope ? `<p class="scope">${md(c.scope)}</p>` : ''}
+        <div class="pres-line"><span class="lbl">العرض</span> <span data-noi18n>${esc(useEn ? (c.pres.en || c.pres.ar) : c.pres.ar)}${(!useEn && c.pres.en) ? ' — ' + esc(c.pres.en) : ''}</span></div>
+        ${bodyCard.scope ? `<p class="scope" data-noi18n>${md(bodyCard.scope)}</p>` : ''}
+        ${(S.lang === 'en' && !EN && c.status !== 'stub') ? '<div class="en-note">English version not available yet — showing the Arabic card.</div>' : ''}
         <div class="card-actions">
           <button class="act${fav ? ' on' : ''}" data-act="fav" data-id="${c.id}">${fav ? '★ في المفضلة' : '☆ أضف للمفضلة'}</button>
           <button class="act${rev ? ' on' : ''}" data-act="rev" data-id="${c.id}">${rev ? '✓ راجعتها' : '☐ علّم كمراجَعة'}</button>
@@ -780,13 +1040,13 @@ function startApp() {
     }
 
     const body = BLOCKS.map(([k, label, hint]) => {
-      const items = c[k];
+      const items = bodyCard[k];
       if (!items || !items.length) return '';
       const tag = k === 'steps' ? 'ol' : 'ul';
       const cls = k === 'red' ? ' blk-red' : (k === 'tx' ? ' blk-tx' : (k === 'pit' ? ' blk-pit' : ''));
       return `<section class="blk${cls}">
         <h3><span class="bi">${BLOCK_ICON[k]}</span> ${label}${hint ? `<span class="bh">${hint}</span>` : ''}</h3>
-        <${tag}>${items.map((t) => `<li>${md(t)}</li>`).join('')}</${tag}></section>`;
+        <${tag} data-noi18n>${items.map((t) => `<li>${md(t)}</li>`).join('')}</${tag}></section>`;
     }).join('');
 
     const figs = (c.img || []).map((iid) => IMG.get(iid)).filter(Boolean).map((im) => `
@@ -815,7 +1075,7 @@ function startApp() {
     const body = BLOCKS.map(([k, label]) => {
       const items = c[k];
       if (!items || !items.length) return '';
-      return `<h2>${label}</h2><${k === 'steps' ? 'ol' : 'ul'}>${items.map((t) => `<li>${md(t)}</li>`).join('')}</${k === 'steps' ? 'ol' : 'ul'}>`;
+      return `<h2>${label}</h2><${k === 'steps' ? 'ol' : 'ul'} data-noi18n>${items.map((t) => `<li>${md(t)}</li>`).join('')}</${k === 'steps' ? 'ol' : 'ul'}>`;
     }).join('');
     return `<div class="printbar"><button class="act" data-go="card/${c.id}">← رجوع للبطاقة</button>
       <button class="act" data-act="print">⎙ اطبع / احفظ PDF</button>
@@ -983,9 +1243,14 @@ function startApp() {
     const cats = [...new Set(CALCS.map((c) => c.cat))];
     return `<h1 class="page">الحاسبات والمقاييس <span class="h-en">${CALCS.length}</span></h1>
       <p class="lead">كل حاسبة فيها المعادلة والتفسير والمصدر. النتيجة للاسترشاد، والقرار سريري.</p>
-      ${cats.map((cat) => `<section class="group"><h2>${esc(cat)}</h2><div class="quick">
-        ${CALCS.filter((c) => c.cat === cat).map((c) => `<button class="qbtn" data-go="calc/${c.id}">${esc(c.ar)}</button>`).join('')}
-      </div></section>`).join('')}`;
+      ${cats.map((cat) => {
+        const items = CALCS.filter((c) => c.cat === cat);
+        return `<section class="group"><h2>${esc(cat)} <span class="h-en">${items.length}</span></h2><div class="list">
+        ${items.map((c) => `<button class="row crow" data-go="calc/${c.id}">
+          <span class="row-main"><span class="row-ar">${esc(c.ar)}</span>
+          <span class="row-en">${esc(c.en || '')}</span></span><span class="chev">›</span></button>`).join('')}
+      </div></section>`;
+      }).join('')}`;
   }
 
   function viewCalc(id) {
@@ -1001,8 +1266,8 @@ function startApp() {
       <div class="calc-grid">${inputs}</div>
       <button class="act primary" data-act="calc-run" data-id="${k.id}">احسب</button>
       <div id="calc-out" class="calc-out"></div>
-      <section class="blk"><h3><span class="bi">ƒ</span> المعادلة</h3><p class="mono">${esc(k.formula)}</p></section>
-      ${k.bands ? `<section class="blk"><h3><span class="bi">▤</span> التفسير</h3><ul>${k.bands.map((b, i) => `<li>${i === 0 ? 'أقل من' : 'من'} ${esc(String(b[0]))}${i === k.bands.length - 1 ? ' أو أكثر' : ''}: ${esc(b[1])}</li>`).join('')}</ul></section>` : ''}
+      <section class="blk"><h3><span class="bi">ƒ</span> المعادلة</h3><p class="mono" data-noi18n>${esc(k.formula)}</p></section>
+      ${k.bands ? `<section class="blk"><h3><span class="bi">▤</span> التفسير</h3><ul data-noi18n>${k.bands.map((b, i) => `<li>${i === 0 ? 'أقل من' : 'من'} ${esc(String(b[0]))}${i === k.bands.length - 1 ? ' أو أكثر' : ''}: ${esc(b[1])}</li>`).join('')}</ul></section>` : ''}
       ${k.note ? `<section class="blk"><h3><span class="bi">!</span> ملاحظة</h3><p>${md(k.note)}</p></section>` : ''}
       <section class="src"><div><b>المصدر:</b> ${esc(k.src)}</div>
       <div class="src-note">الحاسبة أداة حساب فقط. راجع القيم والوحدات قبل الاعتماد عليها، والأولوية لحكم الطبيب المسؤول.</div></section>`;
@@ -1123,7 +1388,7 @@ function startApp() {
         if (i === it.ans) cls += ' right';
         else if (i === q.picked) cls += ' wrong';
       }
-      return `<button class="${cls}" data-act="quiz-answer" data-id="${i}"${q.picked != null ? ' disabled' : ''}>${esc(o)}</button>`;
+      return `<button class="${cls}" data-act="quiz-answer" data-id="${i}"${q.picked != null ? ' disabled' : ''} data-noi18n>${esc(o)}</button>`;
     }).join('');
     return `<div class="crumb"><button class="link" data-go="learn">التعلّم</button> / اختبار</div>
       <div class="study-prog">${q.i + 1} من ${q.qs.length} — صح ${q.score}</div>
@@ -1231,6 +1496,7 @@ function startApp() {
       default: html = viewHome();
     }
     view.innerHTML = html;
+    applyChrome(view);
     const navKey = r.name === 'home' ? 'home'
       : (r.name === 'calcs' || r.name === 'calc') ? 'calcs'
       : (r.name === 'learn' || r.name === 'study' || r.name === 'quiz') ? 'learn'
@@ -1292,6 +1558,13 @@ function startApp() {
         document.documentElement.setAttribute('data-theme', S.theme);
         store.set('theme', S.theme);
         el.setAttribute('aria-label', S.theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي');
+        break;
+      }
+      case 'lang': {
+        S.lang = S.lang === 'en' ? 'ar' : 'en';
+        store.set('lang', S.lang);
+        applyLang();
+        render();
         break;
       }
       case 'fav': {
@@ -1385,6 +1658,13 @@ function startApp() {
 
   /* ---------- start ---------- */
   try { const h = location.hash; if (h) S.route = parse(h); } catch (e) {}
+  try {
+    const qp = /[?&]lang=(ar|en)\b/.exec(location.search);
+    if (qp) { S.lang = qp[1]; store.set('lang', S.lang); }
+    const qt = /[?&]theme=(light|dark)\b/.exec(location.search);
+    if (qt) { S.theme = qt[1]; store.set('theme', S.theme); document.documentElement.setAttribute('data-theme', S.theme); }
+  } catch (e) {}
+  applyLang();
   render();
 }
 

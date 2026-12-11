@@ -308,3 +308,136 @@ h3 { font-size: 15.5px; margin: 0 0 8px; }
   .sheet-src { font-size: 9pt; }
   @page { margin: 16mm 14mm; }
 }
+
+/* ---------- language switch + English-missing note ---------- */
+.langbtn{font-weight:700;letter-spacing:.02em;min-width:42px}
+.en-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff6e3;border:1px solid #e6c98d;color:#7a5a12;font-size:13px;line-height:1.5}
+[data-theme="dark"] .en-note{background:#3a2f14;border-color:#6b5720;color:#f0d79a}
+
+/* Arabic content keeps RTL inside the English (LTR) shell */
+[data-lang="en"] [data-noi18n]{direction:rtl;text-align:right;unicode-bidi:plaintext}
+[data-lang="en"] .row-ar,[data-lang="en"] .pres-line,[data-lang="en"] .scope{direction:rtl;text-align:right}
+[data-lang="en"] .chips,[data-lang="en"] .list{text-align:left}
+
+/* ==========================================================================
+   Dense shift layout (direction 2) — applied across the whole app.
+   Rules: 11-12px body text with generous line-height so doses stay legible;
+   block headers are a separate band, never an overlay on the first line.
+   ========================================================================== */
+:root{
+  --bar:#0f2a24; --bar-2:#173a32; --bar-ink:#eaf3ef; --bar-muted:#8fb0a7;
+  --dense-radius:6px;
+}
+[data-theme="dark"]{ --bar:#0a1f1a; --bar-2:#12312a; --bar-ink:#e8f2ee; --bar-muted:#87a89f; }
+
+/* top bar */
+.topbar{ background:var(--bar); color:var(--bar-ink); padding:10px 12px 12px; border-bottom:0; position:sticky; top:0; z-index:20 }
+.topbar .brand{ color:var(--bar-ink); font-size:14px }
+.topbar .brand small{ color:var(--bar-muted); font-size:10px; letter-spacing:.06em }
+.topbar .act{ background:var(--bar-2); color:var(--bar-ink); border-color:transparent }
+.topbar .searchbox input{ background:var(--bar-2); border-color:transparent; color:var(--bar-ink); height:34px; font-size:12px }
+.topbar .searchbox input::placeholder{ color:var(--bar-muted) }
+.topbar .searchbox .mag{ color:var(--bar-muted) }
+.topbar .kbd{ color:var(--bar-muted); font-size:10px; padding:0; text-align:center }
+
+/* stat strip */
+.stats{ display:flex; gap:0; margin:0; background:var(--bar-2); color:var(--bar-ink); border:0; border-radius:0; padding:0 }
+.stats > div{ flex:1; background:transparent; border:0; border-inline-end:1px solid rgba(255,255,255,.12); border-radius:0; padding:7px 4px; text-align:center }
+.stats > div:last-child{ border-inline-end:0 }
+.stats b{ display:block; font-size:15px; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.02em }
+.stats span{ font-size:9.5px; color:var(--bar-muted); letter-spacing:.04em }
+
+/* filter bar */
+.filterbar{ display:flex; gap:5px; padding:8px 12px; overflow-x:auto; background:var(--card); border-bottom:1px solid var(--line); scrollbar-width:none }
+.filterbar::-webkit-scrollbar{ display:none }
+.filterbar .fchip{ font-size:10.5px; padding:3px 9px; border-radius:4px; background:var(--line-2); color:var(--ink-2); border:1px solid var(--line); white-space:nowrap }
+.filterbar .fchip.on{ background:var(--bar); color:#fff; border-color:var(--bar) }
+
+/* dense lists */
+.list{ gap:6px }
+.row{ padding:8px 10px; border-radius:var(--dense-radius); gap:8px; border:1px solid var(--line); background:var(--card) }
+.row-ar{ font-size:12.5px; font-weight:600; line-height:1.5 }
+.row-en{ font-size:10.5px; line-height:1.4 }
+.row-tags{ gap:4px; margin-top:4px }
+.tag{ font-size:9.5px; padding:1px 6px; border-radius:4px }
+.chev{ font-size:15px }
+.group{ margin:14px 0 }
+.group h2{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 6px }
+.hero h1{ font-size:20px }
+.lead{ font-size:12px; line-height:1.7; margin-bottom:10px }
+.warn-line{ font-size:11px; padding:8px 10px }
+
+/* section + specialty cards, compact with a colour bar */
+.seccards{ gap:6px }
+.seccard{ padding:9px 10px; border-radius:var(--dense-radius); border-inline-start-width:4px; border-top-width:0 }
+.seccard.sec-em{ border-inline-start:4px solid var(--em); border-top:0 }
+.seccard.sec-cl{ border-inline-start:4px solid var(--cl); border-top:0 }
+.seccard.sec-ip{ border-inline-start:4px solid var(--ip); border-top:0 }
+.seccard-ar{ font-size:13px }
+.seccard-en{ font-size:10px }
+.seccard-n{ font-size:10.5px }
+.seccard-hint{ display:none }
+.specgrid{ gap:6px }
+.specgrid > *{ font-size:11.5px }
+
+/* card page: boxed blocks with a header band */
+.crumb{ font-size:10.5px; margin-bottom:6px }
+.card-head h1{ font-size:19px; line-height:1.3 }
+.h-en.big{ font-size:11px }
+.pres-line{ font-size:11.5px; padding:7px 10px; background:var(--card); border:1px solid var(--line); border-radius:var(--dense-radius) }
+.scope{ font-size:11.5px; line-height:1.7 }
+.card-actions{ gap:6px; margin-top:8px }
+.card-actions .act{ font-size:11px; padding:5px 9px }
+.blk{ margin:8px 0 0; background:var(--card); border:1px solid var(--line); border-radius:var(--dense-radius); overflow:hidden }
+.blk h3{ font-size:9.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); background:var(--line-2);
+  padding:6px 10px; margin:0; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:6px; line-height:1.5 }
+.blk h3 .bi{ font-size:10px; opacity:.7 }
+.blk h3 .bh{ margin-inline-start:auto; font-size:9px; letter-spacing:0; text-transform:none; color:var(--muted); opacity:.9 }
+.blk ol,.blk ul{ margin:0; padding:8px 12px 9px 24px; display:block }
+.blk li{ font-size:12px; line-height:1.8; color:var(--ink); margin:0 0 4px }
+.blk li:last-child{ margin-bottom:0 }
+.blk.blk-red{ border-color:color-mix(in srgb, var(--em) 35%, var(--line)) }
+.blk.blk-red h3{ background:var(--em-soft); color:var(--em) }
+.blk.blk-tx{ border-color:color-mix(in srgb, var(--accent) 35%, var(--line)) }
+.blk.blk-tx h3{ background:var(--accent-soft); color:var(--accent) }
+.src{ font-size:10px; line-height:1.6; margin-top:10px; padding-top:8px }
+.src-note{ font-size:9.5px }
+
+/* calculators */
+.calc-form label{ font-size:11.5px }
+.calc-form input{ font-size:12px }
+.calc-out{ font-size:12px }
+
+/* tab bar */
+.tabbar{ background:var(--bar); border-top:0; color:var(--bar-muted) }
+.tabbar button{ color:var(--bar-muted); font-size:9.5px; gap:2px }
+.tabbar button .ni{ font-size:14px }
+.tabbar button.on{ background:var(--bar-2); color:#fff }
+
+/* learning + tool chips */
+.chips.big .tag{ padding:5px 10px; font-size:11.5px }
+
+/* desktop: keep the dense feel but give the sidebar the dark bar too */
+@media (min-width:1024px){
+  .sidebar{ background:var(--bar); color:var(--bar-ink); border-inline-end:0 }
+  .sidebar .brand{ color:var(--bar-ink) }
+  .sidebar .brand small{ color:var(--bar-muted) }
+  .snav button{ color:#cfe0da; font-size:12px; padding:6px 9px }
+  .snav button:hover{ background:var(--bar-2) }
+  .snav button.on{ background:var(--bar-2); color:#fff }
+  .snav .sect{ color:var(--bar-muted); font-size:10px }
+  .side-note{ color:var(--bar-muted) }
+  .sidebar .act{ background:var(--bar-2); color:var(--bar-ink); border-color:transparent }
+  .main{ padding:0 22px }
+  .topbar{ margin:0 -22px; padding:10px 22px 12px }
+  .blk li{ font-size:12.5px }
+}
+
+/* print: back to paper, dense bars must not print */
+@media print{
+  .topbar,.tabbar,.filterbar,.stats{ background:#fff !important; color:#000 !important }
+  .blk{ border:1px solid #ddd; break-inside:avoid }
+  .blk h3{ background:#f4f4f4 !important; color:#333 !important }
+  .blk li{ font-size:11pt; line-height:1.6 }
+  .sidebar,.printbar,.card-actions{ display:none !important }
+}
