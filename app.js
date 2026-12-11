@@ -667,6 +667,24 @@ const UI_EN = {
   '⎙ اطبع / احفظ PDF': '⎙ Print / save PDF',
   '← رجوع للبطاقة': '← Back to card',
   'اختبار قصير': 'Short quiz',
+  '2. السن والجنس': '2. Age and sex',
+  '3. العلامات الحيوية': '3. Vital signs',
+  '4. العلامات الموجودة': '4. Findings present',
+  '5. أهم التحاليل': '5. Key labs',
+  'السن': 'Age',
+  'الجنس': 'Sex',
+  'ذكر': 'Male',
+  'أنثى': 'Female',
+  'سنة': 'years',
+  'علامات حمراء في اللي دخلته': 'Red flags in what you entered',
+  'تطابق متوسط': 'Medium match',
+  'تطابق ضعيف': 'Weak match',
+  'اكتب العرض والعلامات الحيوية وأهم التحاليل. الأداة بترتب البطاقات القريبة وتقول قوة التطابق بكلمة (قوي/متوسط/ضعيف) — مفيش نسبة احتمال ومفيش تشخيص. التحليل جوه الجهاز، ومفيش خانة للاسم.': 'Enter the presentation, vital signs and key labs. The tool ranks the nearest cards and states the match strength as a word (strong/medium/weak). No probabilities and no diagnosis. The analysis runs on the device and there is no field for a name.',
+  'لسه مفيش بيانات. اختار العرض الأساسي، أو علّم علامة واحدة على الأقل، أو اكتب السن والعلامات الحيوية، وبعدها اضغط "اعرض الاحتمالات".': 'No data yet. Pick the main presentation, tap at least one finding, or enter age and vital signs, then press show possibilities.',
+  'دخلت أرقام من غير عرض أو علامة. العلامات الحيوية لوحدها مش بتحدد احتمالات — اختار العرض الأساسي من فوق (أو علّم علامة) وبعدها اعرض الاحتمالات. العلامات الحمراء فوق شغالة بالكامل من الأرقام.': 'You entered numbers without a presentation or finding. Vitals alone do not rank protocols. Pick the main presentation above (or tap a finding), then show possibilities. The red flags above work from the numbers alone.',
+  'مفيش بطاقات مطابقة للعرض والعلامات اللي اختارتها. جرّب عرض أعم، أو علّم علامة أقل، أو ابحث بالكلمة من فوق.': 'No cards match the presentation and findings you chose. Try a broader presentation, untick a finding, or search by word above.',
+  'مفيش علامة حمراء في الأرقام والعلامات اللي دخلتها. ده مش معناه إن الحالة سليمة: العلامات بتتغير بسرعة، وقيّم المريض سريرياً.': 'No red flag in the numbers and findings you entered. That does not mean the patient is safe: values change quickly, so assess the patient clinically.',
+  'GCS من 3 (غيبوبة عميقة) إلى 15 (طبيعي). سيب أي خانة فاضية لو مش متاحة.': 'GCS runs from 3 (deep coma) to 15 (normal). Leave any field empty if it is not available.',
   'English version not available yet': 'English version not available yet',
   'كل فروع الطب في مكان واحد. اختار من هنا، وكل تاب بيفتح قوايمه.': 'All of medicine in one place. Pick a tab; each one opens its own lists.',
   'نزيف، صدمة، توقف قلب، إصابات': 'Bleeding, shock, cardiac arrest, trauma',
@@ -731,6 +749,9 @@ function startApp() {
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]))
       .replace(/(\d+(?:[.,]\d+)?)\s*[-–—]\s*(\d+(?:[.,]\d+)?)/g, '<span class="num">$1-$2</span>');
+  }
+  function attr(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
   }
   function md(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
   function N(s) {
@@ -1223,56 +1244,237 @@ function startApp() {
     ['trauma-mech', 'آلية إصابة خطيرة', ['اليه اصابه', 'حادث', 'trauma', 'mechanism']],
     ['burn', 'حرق', ['حرق', 'burn']],
     ['olig-anuria', 'انقطاع بول', ['انقطاع بول', 'anuria']],
-    ['neck-stiff', 'ألم رقبة بعد حادث', ['الم رقبه', 'cervical', 'cspine']]
+    ['neck-stiff', 'ألم رقبة بعد حادث', ['الم رقبه', 'cervical', 'cspine']],
+    ['unresponsive', 'غير مستجيب / مش بيرد', ['غير مستجيب', 'unresponsive', 'لا يستجيب', 'not responding', 'توقف القلب', 'cardiac arrest']],
+    ['nopulse', 'بلا نبض مركزي', ['بلا نبض', 'no pulse', 'pulseless', 'نبض غائب']]
   ];
   S.tool = S.tool || { comp: '', finds: new Set(), ran: false };
 
-  function toolScore(c, compTerms, finds) {
+  function toolScore(c, compProbe, probes) {
     const text = N([c.pres.ar, c.pres.en, c.title.ar, c.title.en, (c.dx || []).join(' '), (c.tags || []).join(' '),
       (c.first || []).join(' '), (c.steps || []).join(' '), (c.red || []).join(' '), (c.workup || []).join(' '),
       (c.tx || []).join(' '), (c.disp || []).join(' '), (c.scope || '')].join(' '));
     let compHit = 0;
-    for (const t of compTerms) if (text.includes(N(t))) { compHit = 1; break; }
-    let matched = [];
-    for (const f of finds) {
-      if (f.terms.some((t) => text.includes(N(t)))) matched.push(f.ar);
+    if (compProbe) {
+      const terms = compProbe.terms || [];
+      for (const t of terms) if (text.includes(N(t))) { compHit = 1; break; }
+    }
+    const matched = [];
+    for (const p of probes) {
+      const terms = p.terms || [];
+      if (terms.some((t) => text.includes(N(t)))) matched.push(p.label);
     }
     const score = compHit * 2 + matched.length * 2 + (c.status !== 'stub' ? 1 : 0);
     return { c, score, matched, compHit };
   }
 
-  function viewTool() {
-    const comp = COMPLAINTS.find((x) => x[0] === S.tool.comp);
-    const finds = FINDINGS.filter((f) => S.tool.finds.has(f[0]));
-    let results = '';
-    if (S.tool.ran && comp) {
-      const scored = CARDS.map((c) => toolScore(c, comp[2], finds)).filter((x) => x.compHit || x.matched.length);
-      scored.sort((a, b) => b.score - a.score);
-      const top = scored.slice(0, 12);
-      results = `<section class="group"><h2>الاحتمالات المرشحة</h2>
-        <p class="lead">الترتيب على أساس تطابق العرض والعلامات مع نص البطاقة. القوة وصفية (قوي/متوسط/ضعيف) ومش نسبة احتمال.</p>
-        ${top.length ? top.map((x) => {
-          const cls = x.score >= 6 ? 'strong' : (x.score >= 4 ? 'mid' : 'weak');
-          const strength = x.score >= 6 ? 'تطابق قوي' : (x.score >= 4 ? 'متوسط' : 'ضعيف');
-          return `<button class="row tool-row" data-go="card/${x.c.id}">
-            <span class="row-main"><span class="row-ar">${md(x.c.pres.ar)} <span class="strength st-${cls}">${strength}</span></span>
-            <span class="row-en">${esc(x.c.title.en || '')}</span>
-            <span class="row-tags">${specBadge(x.c.spec)}${secBadge(x.c.sec)}${stubTag(x.c)}</span>
-            ${x.matched.length ? `<span class="matched">علامات متطابقة: ${esc(x.matched.join('، '))}</span>` : ''}</span>
-            <span class="chev">›</span></button>`;
-        }).join('') : empty('مفيش بطاقات مطابقة. جرّب علامة أقل أو عرض أعم.')}</section>`;
+  /* Arrest and post-arrest protocols only exist for a patient who is not
+     talking to you: unresponsive, no central pulse, or GCS 8 or less. */
+  const TOOL_GATE = new Set(['arrest', 'rosc', 'cr-post-arrest-care', 'post-arrest-ttm']);
+  /* Procedure, support and ethics cards are references, never a differential. */
+  const TOOL_NORANK = new Set(['treatment-limits', 'brain-death', 'lines-transport', 'icu-procedures', 'pocus-icu',
+    'vte-prophylaxis', 'icu-nutrition', 'ett-trach-care', 'ecmo', 'niv-hfnc', 'sedation-withdrawal']);
+  const TOOL_DERIVED_VAL = { hypot: 'sbp', hypox: 'spo2', tachyp: 'rr', 'fever-high': 'temp', confusion: 'gcs', olig: 'cr' };
+
+  function toolArrestTriggered(t) {
+    if (t.finds.has('unresponsive') || t.finds.has('nopulse')) return true;
+    const g = tNum(t.vals.gcs);
+    return g > 0 && g <= 8;
+  }
+
+  /* ---------- case tool ---------- */
+  const TOOL_NUM = [
+    ['hr', 'النبض HR', '/min'], ['sbp', 'ضغط انقباضي SBP', 'mmHg'], ['dbp', 'ضغط انبساطي DBP', 'mmHg'],
+    ['rr', 'التنفس RR', '/min'], ['spo2', 'تشبع O₂ SpO₂', '%'], ['temp', 'الحرارة °C', '°C'], ['gcs', 'GCS', '3-15'],
+    ['glu', 'سكر الدم', 'mg/dL'], ['lac', 'لاكتات', 'mmol/L'], ['k', 'بوتاسيوم K', 'mmol/L'], ['na', 'صوديوم Na', 'mmol/L'],
+    ['cr', 'كرياتينين', 'mg/dL'], ['hb', 'هيموجلوبين Hb', 'g/dL'], ['wbc', 'WBC', '×10³'], ['plt', 'صفائح', '×10³'],
+    ['trop', 'تروبونين', 'ng/mL'], ['ph', 'pH', ''], ['pao2', 'PaO₂', 'mmHg'], ['paco2', 'PaCO₂', 'mmHg'],
+    ['hco3', 'HCO₃', 'mmol/L'], ['inr', 'INR', ''], ['bili', 'بيليروبين', 'mg/dL'], ['lip', 'ليباز', 'U/L']
+  ];
+  const TOOL_VIT = ['hr', 'sbp', 'dbp', 'rr', 'spo2', 'temp', 'gcs'];
+  const TOOL_LAB = ['glu', 'lac', 'k', 'na', 'cr', 'hb', 'wbc', 'plt', 'trop', 'ph', 'pao2', 'paco2', 'hco3', 'inr', 'bili', 'lip'];
+  const TOOL_SEX = [['m', 'ذكر'], ['f', 'أنثى']];
+
+  function toolState() {
+    if (!S.tool) S.tool = { comp: '', finds: new Set(), sex: '', vals: {}, ran: false };
+    if (!S.tool.finds) S.tool.finds = new Set();
+    if (!S.tool.vals) S.tool.vals = {};
+    return S.tool;
+  }
+  const tNum = (v) => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) ? x : NaN; };
+
+  /* Vitals that behave like findings, so an entered number can rank a protocol
+     the same way a tapped chip does. */
+  const TOOL_DERIVED = [
+    ['hypot', (n) => n('sbp') < 90],
+    ['hypox', (n) => n('spo2') < 92],
+    ['tachyp', (n) => n('rr') >= 22],
+    ['fever-high', (n) => n('temp') >= 38.3],
+    ['confusion', (n) => n('gcs') > 0 && n('gcs') <= 13],
+    ['unresponsive', (n) => n('gcs') > 0 && n('gcs') <= 8],
+    ['olig', (n) => n('cr') >= 2.5]
+  ];
+
+  const TOOL_RED = [
+    [(n) => n('sbp') < 90, 'ضغط انقباضي أقل من 90 — صدمة. سوائل وريدية، ونورأدرينالين لو الضغط مش بيرتفع، وحدد السبب.', 'Systolic under 90 — shock. IV fluids, noradrenaline if the pressure does not respond, and find the cause.'],
+    [(n) => n('spo2') < 90, 'تشبع أقل من 90% — نقص أكسجة. أكسجين عالي التركيز، وقيّم الحاجة للتنفس الصناعي.', 'Saturation under 90% — hypoxia. High-flow oxygen and assess the need for ventilatory support.'],
+    [(n) => n('rr') >= 30 || (n('rr') > 0 && n('rr') <= 8), 'معدل تنفس خطر (30 أو أكثر، أو 8 أو أقل) — فشل تنفسي وشيك أو إرهاق عضلي.', 'Dangerous respiratory rate (30 or more, or 8 or less) — impending respiratory failure or muscle fatigue.'],
+    [(n) => n('gcs') > 0 && n('gcs') <= 8, 'GCS 8 أو أقل — مجرى هواء غير محمي. فكّر في التنبيب.', 'GCS 8 or less — unprotected airway. Consider intubation.'],
+    [(n) => n('k') >= 6.5, 'بوتاسيوم 6.5 أو أكثر — خطر اضطراب نظم قاتل. كالسيوم وريدياً فوراً ثم إنسولين/جلوكوز.', 'Potassium 6.5 or more — risk of a fatal arrhythmia. IV calcium now, then insulin with glucose.'],
+    [(n) => n('na') > 0 && n('na') <= 120, 'صوديوم 120 أو أقل — خطر تشنج وتورم دماغي. محلول ملحي مفرط التركيز ببطء.', 'Sodium 120 or less — risk of seizures and cerebral oedema. Hypertonic saline, slowly.'],
+    [(n) => n('glu') > 0 && n('glu') < 54, 'سكر الدم أقل من 54 — نقص سكر. دكستروز وريدياً ثم أعد القياس.', 'Glucose under 54 — hypoglycaemia. IV dextrose, then recheck.'],
+    [(n) => n('lac') >= 4, 'لاكتات 4 أو أكثر — نقص إرواء شديد. تعامل معها كصدمة لحد ما يثبت العكس.', 'Lactate 4 or more — severe hypoperfusion. Treat as shock until proven otherwise.'],
+    [(n) => n('hb') > 0 && n('hb') <= 7, 'هيموجلوبين 7 أو أقل — أنيميا شديدة. قيّم النزيف والحاجة لنقل الدم.', 'Haemoglobin 7 or less — severe anaemia. Assess bleeding and the need for transfusion.'],
+    [(n) => n('ph') > 0 && n('ph') < 7.2, 'pH أقل من 7.2 — حماض شديد. ابحث عن السبب (DKA، صدمة، تسمم).', 'pH under 7.2 — severe acidosis. Find the cause (DKA, shock, poisoning).'],
+    [(n) => n('temp') >= 40, 'حرارة 40 أو أكثر — ضربة حرارة أو إنتان شديد. تبريد فوري وزراعة وسيولة.', 'Temperature 40 or more — heat stroke or severe sepsis. Cool now, take cultures, give fluids.'],
+    [(n) => n('hr') > 150 || (n('hr') > 0 && n('hr') < 40), 'نبض أكثر من 150 أو أقل من 40 — اضطراب نظم خطر. رسم قلب فوراً وقيّم الاستقرار.', 'Heart rate over 150 or under 40 — dangerous rhythm. ECG now and assess stability.'],
+    [(n, f) => n('inr') >= 3 && (f.has('hemate') || f.has('melena') || f.has('petech')), 'نزيف نشط مع INR مرتفع — راجع مضادات التخثر وفكّر في عكسها.', 'Active bleeding with a raised INR — review anticoagulation and consider reversal.'],
+    [(n, f) => f.has('periton'), 'بطن خشبي أو منتشر مع دفاع — جراحة فوراً، ولا طعام ولا شراب.', 'Rigid or generalised abdomen with guarding — surgery now, and nothing by mouth.'],
+    [(n, f) => f.has('nuchal') && n('temp') >= 38.5, 'تصلب رقبة مع حمى — التهاب سحايا محتمل. مضاد حيوي فوراً بعد الزرع.', 'Neck stiffness with fever — possible meningitis. Antibiotics now, after cultures.'],
+    [(n, f) => f.has('focal') && f.has('anticoag'), 'عجز عصبي بؤري عند مريض على مضاد تخثر — صورة دماغية عاجلة، وسجّل وقت البداية.', 'Focal deficit on anticoagulation — urgent brain imaging, and record the onset time.'],
+    [(n) => n('sbp') >= 220 || n('dbp') >= 120, 'ضغط مرتفع جداً (220/120 أو أكثر) — قيّم إصابة العضو النهائي واخفض تدريجياً.', 'Very high blood pressure (220/120 or more) — assess end-organ damage and lower it gradually.'],
+    [(n) => n('temp') >= 38.3 && n('hr') > 120 && n('rr') > 22, 'حرارة مع تسرع قلب وتنفس — إنتان محتمل. زرع ومضاد حيوي خلال ساعة.', 'Fever with tachycardia and tachypnoea — probable sepsis. Cultures and antibiotics within the hour.'],
+    [(n) => n('plt') > 0 && n('plt') < 20, 'صفائح أقل من 20 — خطر نزف تلقائي. راجع أمراض الدم قبل أي إجراء.', 'Platelets under 20 — risk of spontaneous bleeding. Discuss with haematology before any procedure.'],
+    [(n, f, v) => tNum(v.age) >= 65 && n('gcs') > 0 && n('gcs') < 15, 'كبير سن مع تغير في الوعي — فكّر في الهذيان وابحث عن سبب عضوي (عدوى، أدوية، جفاف).', 'Older patient with altered consciousness — think delirium and look for a physical cause (infection, drugs, dehydration).']
+  ];
+
+  function toolRedFlags(t) {
+    const n = (k) => tNum(t.vals[k]);
+    const out = [];
+    for (const r of TOOL_RED) {
+      let hit = false;
+      try { hit = !!r[0](n, t.finds, t.vals); } catch (e) { hit = false; }
+      if (hit) out.push(S.lang === 'en' ? r[2] : r[1]);
     }
-    return `<h1 class="page">أداة الحالة</h1>
-      <p class="lead">اختار العرض الأساسي، وبعدين العلامات الموجودة. الأداة بترتب البطاقات القريبة وتقول قوة التطابق بكلمة، وبعدها تفتح البطاقة وتقرأ خطواتها وعلاجها بنفسك.</p>
-      <div class="tool-sec"><h2>1. العرض الأساسي</h2><div class="chips big">
-        ${COMPLAINTS.map(([k, ar]) => `<button class="tag ${S.tool.comp === k ? 'on' : ''}" data-act="tool-comp" data-id="${k}">${esc(ar)}</button>`).join('')}
-      </div></div>
-      <div class="tool-sec"><h2>2. العلامات الموجودة</h2><div class="chips big">
-        ${FINDINGS.map(([k, ar]) => `<button class="tag ${S.tool.finds.has(k) ? 'on' : ''}" data-act="tool-find" data-id="${k}">${esc(ar)}</button>`).join('')}
-      </div></div>
-      <div class="tool-sec"><button class="act primary" data-act="tool-run">اعرض الاحتمالات</button>
-        <button class="act" data-act="tool-reset">امسح</button></div>
-      ${results}`;
+    return out;
+  }
+
+  function toolDerived(t) {
+    const n = (k) => tNum(t.vals[k]);
+    const out = [];
+    for (const d of TOOL_DERIVED) {
+      let hit = false;
+      try { hit = !!d[1](n); } catch (e) { hit = false; }
+      if (hit && !t.finds.has(d[0])) out.push(d[0]);
+    }
+    return out;
+  }
+
+  function toolChipRow(list, onSet, act) {
+    return `<div class="chips big">${list.map(([k, ar]) => `<button class="tag ${onSet.has(k) ? 'on' : ''}" data-act="${act}" data-id="${k}">${esc(ar)}</button>`).join('')}</div>`;
+  }
+
+  function toolField(k, label, unit, val) {
+    return `<label class="tfield"><span>${esc(label)}${unit ? ` <em>${esc(unit)}</em>` : ''}</span>
+      <input type="number" inputmode="decimal" step="any" data-tool="${attr(k)}" value="${attr(val == null ? '' : val)}" placeholder="${attr(unit || '')}"></label>`;
+  }
+
+  function viewTool() {
+    const t = toolState();
+    const comp = COMPLAINTS.find((x) => x[0] === t.comp);
+    const finds = FINDINGS.filter((f) => t.finds.has(f[0]));
+    const derived = toolDerived(t);
+    const entered = TOOL_NUM.filter((x) => String(t.vals[x[0]] || '').trim() !== '');
+    const red = toolRedFlags(t);
+    let out = '';
+
+    if (t.ran) {
+      const derivedFinds = FINDINGS.filter((f) => derived.indexOf(f[0]) > -1);
+      const arrestNow = toolArrestTriggered(t);
+      const probes = [];
+      for (const f of finds) probes.push({ label: f[1], terms: f[2] });
+      for (const f of derivedFinds) {
+        const vk = TOOL_DERIVED_VAL[f[0]];
+        const vv = vk ? t.vals[vk] : '';
+        probes.push({ label: f[1] + (vv ? ' (' + vk.toUpperCase() + ' ' + vv + ')' : ''), terms: f[2] });
+      }
+      const compProbe = comp ? { label: comp[1], terms: comp[2] } : null;
+      let scored = [];
+      if (compProbe || probes.length) {
+        scored = CARDS
+          .filter((c) => !TOOL_NORANK.has(c.id) && (!TOOL_GATE.has(c.id) || arrestNow))
+          .map((c) => toolScore(c, compProbe, probes))
+          .filter((x) => x.compHit || x.matched.length);
+        for (const x of scored) if (x.c.id === 'arrest') x.score += 4;
+        scored.sort((a, b) => b.score - a.score);
+      }
+      const top = scored.slice(0, 12);
+
+      const parts = [];
+      if (comp) parts.push('العرض: ' + comp[1]);
+      if (t.vals.age) parts.push('السن: ' + t.vals.age);
+      if (t.sex) parts.push('الجنس: ' + (t.sex === 'f' ? 'أنثى' : 'ذكر'));
+      if (finds.length) parts.push('علامات مختارة: ' + finds.map((f) => f[1]).join('، '));
+      if (derivedFinds.length) parts.push('علامات من الأرقام: ' + derivedFinds.map((f) => f[1]).join('، '));
+      if (entered.length) parts.push('قيم مدخلة: ' + entered.map((x) => x[0].toUpperCase() + ' ' + t.vals[x[0]]).join(' · '));
+      if (!arrestNow && (comp || probes.length)) parts.push('بروتوكولات توقف القلب مستبعدة: مفيش فقدان وعي ولا غياب نبض ولا GCS 8 أو أقل');
+
+      const banner = red.length
+        ? `<div class="tool-alert"><h3>علامات حمراء في اللي دخلته</h3><ul>${red.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`
+        : ((entered.length || finds.length)
+          ? `<div class="tool-ok">مفيش علامة حمراء في الأرقام والعلامات اللي دخلتها. ده مش معناه إن الحالة سليمة: العلامات بتتغير بسرعة، وقيّم المريض سريرياً.</div>`
+          : '');
+      const summary = parts.length
+        ? `<div class="tool-sum">${parts.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`
+        : '';
+
+      let body;
+      if (!comp && !finds.length && !entered.length) {
+        body = `<p class="empty">لسه مفيش بيانات. اختار العرض الأساسي، أو علّم علامة واحدة على الأقل، أو اكتب السن والعلامات الحيوية، وبعدها اضغط "اعرض الاحتمالات".</p>`;
+      } else if (!comp && !allFinds.length) {
+        body = `<p class="empty">دخلت أرقام من غير عرض أو علامة. العلامات الحيوية لوحدها مش بتحدد احتمالات — اختار العرض الأساسي من فوق (أو علّم علامة) وبعدها اعرض الاحتمالات. العلامات الحمراء فوق شغالة بالكامل من الأرقام.</p>`;
+      } else if (!top.length) {
+        body = `<p class="empty">مفيش بطاقات مطابقة للعرض والعلامات اللي اختارتها. جرّب عرض أعم، أو علّم علامة أقل، أو ابحث بالكلمة من فوق.</p>`;
+      } else {
+        body = `<section class="group"><h2>الاحتمالات المرشحة <span class="h-en">${top.length}</span></h2>
+          <p class="lead">الترتيب على أساس تطابق العرض والعلامات مع نص البطاقة. القوة وصفية (قوي/متوسط/ضعيف) ومش نسبة احتمال.</p>
+          <div class="list">${top.map((x) => {
+            const cls = x.score >= 6 ? 'strong' : (x.score >= 4 ? 'mid' : 'weak');
+            const strength = x.score >= 6 ? 'تطابق قوي' : (x.score >= 4 ? 'تطابق متوسط' : 'تطابق ضعيف');
+            return `<button class="row tool-row" data-go="card/${x.c.id}">
+              <span class="row-main"><span class="row-ar">${md(x.c.pres.ar)} <span class="strength st-${cls}">${strength}</span></span>
+              <span class="row-en">${esc(x.c.title.en || '')}</span>
+              <span class="row-tags">${specBadge(x.c.spec)}${secBadge(x.c.sec)}${stubTag(x.c)}</span>
+              ${(() => {
+                const why = [];
+                if (x.compHit && comp) why.push('العرض: ' + comp[1]);
+                for (const m of x.matched) why.push(m);
+                if (TOOL_GATE.has(x.c.id)) why.push('توقف قلب / غير مستجيب');
+                return why.length ? `<span class="matched">ليه ظهر: ${esc(why.join(' · '))}</span>` : '';
+              })()}</span>
+              <span class="chev">›</span></button>`;
+          }).join('')}</div></section>`;
+      }
+      out = `<div id="tool-res">${banner}${summary}${body}</div>`;
+    }
+
+    return `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / أداة الحالة</div>
+      <h1 class="page">أداة الحالة <span class="h-en">Case tool</span></h1>
+      <p class="lead">اكتب العرض والعلامات الحيوية وأهم التحاليل. الأداة بترتب البطاقات القريبة وتقول قوة التطابق بكلمة (قوي/متوسط/ضعيف) — مفيش نسبة احتمال ومفيش تشخيص. التحليل جوه الجهاز، ومفيش خانة للاسم.</p>
+      <div class="tool-sec"><h2>1. العرض الأساسي</h2>
+        ${toolChipRow(COMPLAINTS.map(([k, ar]) => [k, ar]), new Set(t.comp ? [t.comp] : []), 'tool-comp')}
+      </div>
+      <div class="tool-sec"><h2>2. السن والجنس</h2>
+        <div class="tool-grid two">
+          <label class="tfield"><span>السن <em>سنة</em></span><input type="number" inputmode="numeric" step="1" data-tool="age" value="${attr(t.vals.age || '')}" placeholder="سنة"></label>
+          <div class="tfield"><span>الجنس</span><div class="chips">${TOOL_SEX.map(([k, ar]) => `<button class="tag ${t.sex === k ? 'on' : ''}" data-act="tool-sex" data-id="${k}">${esc(ar)}</button>`).join('')}</div></div>
+        </div>
+      </div>
+      <div class="tool-sec"><h2>3. العلامات الحيوية</h2>
+        <div class="tool-grid">${TOOL_VIT.map((k) => { const d = TOOL_NUM.find((x) => x[0] === k); return toolField(k, d[1], d[2], t.vals[k]); }).join('')}</div>
+        <div class="kbd">GCS من 3 (غيبوبة عميقة) إلى 15 (طبيعي). سيب أي خانة فاضية لو مش متاحة.</div>
+      </div>
+      <div class="tool-sec"><h2>4. العلامات الموجودة</h2>
+        ${toolChipRow(FINDINGS.map(([k, ar]) => [k, ar]), t.finds, 'tool-find')}
+      </div>
+      <div class="tool-sec"><h2>5. أهم التحاليل</h2>
+        <div class="tool-grid">${TOOL_LAB.map((k) => { const d = TOOL_NUM.find((x) => x[0] === k); return toolField(k, d[1], d[2], t.vals[k]); }).join('')}</div>
+      </div>
+      <div class="tool-sec tool-actions">
+        <button class="act primary" data-act="tool-run">اعرض الاحتمالات</button>
+        <button class="act" data-act="tool-reset">امسح</button>
+      </div>
+      ${out}`;
   }
 
   /* ---------- calculators ---------- */
@@ -1522,6 +1724,22 @@ function startApp() {
   }
   const HOT = hotCards();
 
+  /* ---------- case tool inputs ---------- */
+  function wireTool() {
+    const t = toolState();
+    const els = view.querySelectorAll('[data-tool]');
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      const sync = () => {
+        const k = el.getAttribute('data-tool');
+        const v = String(el.value || '').trim();
+        if (v === '') delete t.vals[k]; else t.vals[k] = v;
+      };
+      el.addEventListener('input', sync);
+      el.addEventListener('change', sync);
+    }
+  }
+
   /* ---------- welcome search ---------- */
   function wireHome() {
     const h = document.getElementById('qhome');
@@ -1581,6 +1799,7 @@ function startApp() {
       : card ? (card.sec || 'all') : 'all';
     document.documentElement.setAttribute('data-tab', r.name === 'print' ? 'print' : tab);
     wireHome();
+    wireTool();
     const navKey = r.name === 'home' ? 'home'
       : (r.name === 'calcs' || r.name === 'calc') ? 'calcs'
       : (r.name === 'learn' || r.name === 'study' || r.name === 'quiz') ? 'learn'
@@ -1665,10 +1884,11 @@ function startApp() {
         if (!ok) toast('الطباعة متاحة في النسخة المستقلة أو من متصفحك (اطبع ← حفظ كـ PDF).');
         break;
       }
-      case 'tool-comp': { S.tool.comp = id; S.tool.ran = false; render(); break; }
-      case 'tool-find': { if (S.tool.finds.has(id)) S.tool.finds.delete(id); else S.tool.finds.add(id); S.tool.ran = false; render(); break; }
-      case 'tool-run': { S.tool.ran = true; render(); break; }
-      case 'tool-reset': { S.tool = { comp: '', finds: new Set(), ran: false }; render(); break; }
+      case 'tool-comp': { const t = toolState(); t.comp = t.comp === id ? '' : id; t.ran = false; render(); break; }
+      case 'tool-sex': { const t = toolState(); t.sex = t.sex === id ? '' : id; t.ran = false; render(); break; }
+      case 'tool-find': { const t = toolState(); if (t.finds.has(id)) t.finds.delete(id); else t.finds.add(id); t.ran = false; render(); break; }
+      case 'tool-run': { const t = toolState(); t.ran = true; render(); break; }
+      case 'tool-reset': { S.tool = { comp: '', finds: new Set(), sex: '', vals: {}, ran: false }; render(); break; }
       case 'calc-run': { const k = CALC.get(id); if (k) runCalc(k, view); break; }
       case 'study-start': { S.study = { queue: dueQueue(), i: 0, show: false }; go('study'); break; }
       case 'study-reveal': { if (S.study) S.study.show = true; render(); break; }

@@ -513,3 +513,34 @@ body { background-image: var(--tabbg, none); background-color: var(--bg); backgr
 [data-tab="print"] .sheet h2 { color: #0d6b52; border-bottom: 1px solid #e3e8e4; padding-bottom: 2px; }
 [data-tab="print"] .sheet-en, [data-tab="print"] .sheet-meta, [data-tab="print"] .sheet-src { color: #555; }
 [data-tab="print"] .printbar .hint { color: #555; }
+
+/* ============ case tool inputs ============ */
+.tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 6px; }
+@media (min-width: 720px) { .tool-grid { grid-template-columns: repeat(3, 1fr); } }
+.tool-grid.two { grid-template-columns: 1fr 1fr; }
+.tfield { display: flex; flex-direction: column; gap: 4px; }
+.tfield > span { font-size: 12.5px; color: var(--ink-2); }
+.tfield > span em { color: var(--muted); font-style: normal; font-size: 11px; }
+.tfield input {
+  width: 100%; font: inherit; font-size: 15px; padding: 9px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  direction: ltr; text-align: left; font-variant-numeric: tabular-nums;
+}
+.tfield input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tool-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tool-alert {
+  margin: 14px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--em);
+  background: var(--em-soft); color: var(--em);
+}
+.tool-alert h3 { margin: 0 0 6px; font-size: 14px; }
+.tool-alert ul { margin: 0; padding-inline-start: 18px; }
+.tool-alert li { font-size: 13px; line-height: 1.7; margin-bottom: 5px; }
+.tool-ok {
+  margin: 14px 0; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--accent-soft); color: var(--accent); font-size: 13px; line-height: 1.6;
+}
+.tool-sum { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.tool-sum span {
+  font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--card);
+  border: 1px solid var(--line); color: var(--ink-2);
+}
