@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6b52">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="مرجع سريري عربي/إنجليزي لكل التخصصات — يعمل بدون إنترنت.">
+<title>مرجع الأطباء — Clinical Reference</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css?v=2026.12.11-2b46e761">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">مرجع الأطباء<small>Clinical Reference &middot; عربي / English</small></div>
+    <nav class="snav">
+      <button data-nav="home" data-go=""><span class="si">⌂</span> الرئيسية</button>
+      <div class="sect">الأقسام</div>
+      <button data-nav="specs" data-go="sec/em"><span class="si">✚</span> الطوارئ</button>
+      <button data-nav="specs" data-go="sec/cl"><span class="si">⌁</span> العيادات</button>
+      <button data-nav="specs" data-go="sec/ip"><span class="si">▤</span> الحالات المحجوزة</button>
+      <div class="sect">تصفح</div>
+      <button data-nav="specs" data-go="specs"><span class="si">⊞</span> كل التخصصات</button>
+      <button data-go="az"><span class="si">A-Z</span> فهرس العروض</button>
+      <button data-go="dx"><span class="si">⊹</span> فهرس التشخيصات</button>
+      <button data-nav="tool" data-go="tool"><span class="si">◉</span> أداة الحالة</button>
+      <button data-nav="calcs" data-go="calcs"><span class="si">∑</span> الحاسبات والمقاييس</button>
+      <button data-nav="learn" data-go="learn"><span class="si">◎</span> وضع التعلّم</button>
+      <div class="sect">المرجع</div>
+      <button data-go="changes"><span class="si">↻</span> اللي اتغير في الأدلة</button>
+      <button data-go="about"><span class="si">ⓘ</span> عن المرجع والمصادر</button>
+    </nav>
+    <div class="sidefoot">
+      <button class="act" data-act="theme">الوضع الليلي / النهاري</button>
+      <div class="side-note">مرجع تعليمي مساعد. راجع بروتوكول مكان عملك قبل أي قرار أو جرعة.</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">مرجع الأطباء<small>Clinical Reference</small></div>
+        <div style="flex:1"></div>
+        <button class="act" data-act="theme" aria-label="الوضع الليلي">◐</button>
+      </div>
+      <div class="searchbox" style="margin-top:10px">
+        <input id="q" type="search" placeholder="ابحث: عرض، تشخيص، اختصار (SOB، ACS، DKA)…" autocomplete="off" enterkeyhint="search" aria-label="بحث">
+        <span class="mag">⌕</span>
+      </div>
+      <div class="kbd">/ أو Ctrl+K للبحث &middot; ↑↓ للتنقل &middot; Enter للفتح</div>
+    </header>
+    <main id="view"></main>
+  </div>
+  <nav class="tabbar">
+    <button data-nav="home" data-go=""><span class="ni">⌂</span>الرئيسية</button>
+    <button data-nav="specs" data-go="specs"><span class="ni">⊞</span>التخصصات</button>
+    <button data-nav="tool" data-go="tool"><span class="ni">◉</span>الحالة</button>
+    <button data-nav="calcs" data-go="calcs"><span class="ni">∑</span>حاسبات</button>
+    <button data-nav="learn" data-go="learn"><span class="ni">◎</span>تعلّم</button>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="data-1.js?v=2026.12.11-2b46e761"></script>
+<script src="data-2.js?v=2026.12.11-2b46e761"></script>
+<script src="data-3.js?v=2026.12.11-2b46e761"></script>
+<script src="data-4.js?v=2026.12.11-2b46e761"></script>
+<script src="data-5.js?v=2026.12.11-2b46e761"></script>
+<script src="data-6.js?v=2026.12.11-2b46e761"></script>
+<script>window.__MEDREF__ = JSON.parse(window.__MEDREF_PARTS__.join(''));</script>
+<script src="app.js?v=2026.12.11-2b46e761"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+  }
+</script>
+</body>
+</html>
