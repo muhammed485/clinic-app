@@ -1498,84 +1498,164 @@ function startApp() {
 
   /* ---------- case tool ---------- */
   const COMPLAINTS = [
-    ['cp', 'ألم صدر', ['الم صدر', 'chest pain', 'صدر']],
-    ['dysp', 'ضيق نفس', ['ضيق نفس', 'dyspnoea', 'dyspnea', 'shortness']],
-    ['head', 'صداع', ['صداع', 'headache']],
-    ['abd', 'ألم بطن', ['الم بطن', 'abdominal pain', 'بطن']],
-    ['loc', 'فقدان وعي', ['فقدان وعي', 'syncope', 'coma', 'غيبوبه']],
-    ['fever', 'حمى', ['حمي', 'حراره', 'fever', 'sepsis']],
-    ['bleed', 'نزيف', ['نزيف', 'bleed', 'haemorrhage']],
-    ['dizz', 'دوخة/دوار', ['دوخه', 'دوار', 'vertigo', 'dizziness']],
-    ['seiz', 'تشنج', ['تشنج', 'seizure', 'convulsion']],
-    ['weak', 'ضعف أو خدر', ['ضعف', 'خدر', 'weakness', 'numbness', 'stroke']],
-    ['palp', 'خفقان', ['خفقان', 'palpitation', 'tachycardia']],
-    ['cough', 'كحة', ['كحه', 'cough']],
-    ['vomit', 'قيء', ['قيء', 'vomiting', 'nausea']],
-    ['diarr', 'إسهال', ['اسهال', 'diarrhoea', 'diarrhea']],
-    ['urine', 'اضطراب بول', ['بول', 'urine', 'urinary']],
-    ['back', 'ألم ظهر', ['الم ظهر', 'back pain']],
-    ['trauma', 'إصابة/حادث', ['اصابه', 'trauma', 'injury', 'كسر']],
-    ['poison', 'تسمم', ['تسمم', 'poison', 'overdose', 'جرعه زياده']],
-    ['preg', 'حمل', ['حمل', 'pregnan', 'postpartum']],
-    ['conf', 'تشوش/هياج', ['تشوش', 'هياج', 'delirium', 'agitation', 'confusion']],
-    ['rash', 'طفح/حكة', ['طفح', 'هرش', 'rash', 'urticaria', 'itch']],
-    ['sore', 'ألم زور', ['زور', 'throat', 'tonsil']],
-    ['eye', 'احمرار/ألم عين', ['عين', 'eye', 'vision']],
-    ['wound', 'جرح/خراج', ['جرح', 'خراج', 'wound', 'abscess']],
-    ['swell', 'تورم', ['تورم', 'oedema', 'edema', 'swelling']]
+    ['cp', 'ألم صدر', ['الم صدر', 'chest pain', 'chest tightness'], 'Chest pain'],
+    ['dysp', 'ضيق نفس', ['ضيق نفس', 'ضيق التنفس', 'dyspnoea', 'dyspnea', 'shortness of breath'], 'Shortness of breath'],
+    ['head', 'صداع', ['صداع', 'headache'], 'Headache'],
+    ['abd', 'ألم بطن', ['الم بطن', 'abdominal pain', 'abdominal discomfort'], 'Abdominal pain'],
+    ['loc', 'فقدان وعي', ['فقدان وعي', 'syncope', 'coma', 'غيبوبه'], 'Loss of consciousness'],
+    ['fever', 'حمى', ['حمي', 'fever', 'hyperthermia'], 'Fever'],
+    ['bleed', 'نزيف', ['نزيف', 'bleed', 'haemorrhage'], 'Bleeding'],
+    ['dizz', 'دوخة/دوار', ['دوخه', 'دوار', 'vertigo', 'dizziness'], 'Dizziness or vertigo'],
+    ['seiz', 'تشنج', ['تشنج', 'seizure', 'convulsion'], 'Seizure'],
+    ['weak', 'ضعف أو خدر', ['ضعف', 'خدر', 'weakness', 'numbness'], 'Weakness or numbness'],
+    ['palp', 'خفقان', ['خفقان', 'palpitation'], 'Palpitations'],
+    ['cough', 'كحة', ['كحه', 'cough'], 'Cough'],
+    ['vomit', 'قيء', ['قيء', 'vomiting'], 'Vomiting'],
+    ['diarr', 'إسهال', ['اسهال', 'diarrhoea', 'diarrhea'], 'Diarrhoea'],
+    ['urine', 'اضطراب بول', ['عسر بول', 'حرقان بول', 'urine', 'urinary', 'تبول'], 'Urinary symptoms'],
+    ['back', 'ألم ظهر', ['الم ظهر', 'back pain'], 'Back pain'],
+    ['trauma', 'إصابة/حادث', ['اصابه', 'trauma', 'injury', 'كسر'], 'Injury or accident'],
+    ['poison', 'تسمم', ['تسمم', 'poison', 'overdose', 'جرعه زياده'], 'Poisoning or overdose'],
+    ['preg', 'حمل', ['حمل', 'pregnan', 'postpartum'], 'Pregnancy'],
+    ['conf', 'تشوش/هياج', ['تشوش', 'هياج', 'delirium', 'agitation', 'confusion'], 'Confusion or agitation'],
+    ['rash', 'طفح/حكة', ['طفح', 'rash', 'urticaria'], 'Rash or itching'],
+    ['sore', 'ألم زور', ['الم زور', 'sore throat', 'لوزتين', 'tonsil'], 'Sore throat'],
+    ['eye', 'احمرار/ألم عين', ['احمرار عين', 'الم عين', 'عين', 'eye'], 'Eye redness or pain'],
+    ['wound', 'جرح/خراج', ['جرح', 'خراج', 'wound', 'abscess'], 'Wound or abscess'],
+  ];
+  const TOOL_GROUPS = [
+    ['gen', 'عام ودستوري', 'General and constitutional'],
+    ['cv', 'قلب وأوعية', 'Cardiovascular'],
+    ['resp', 'تنفسي', 'Respiratory'],
+    ['gi', 'هضمي', 'Gastrointestinal'],
+    ['gu', 'كلى وبول', 'Renal and urinary'],
+    ['ob', 'نساء وحمل', 'Obstetric and gynaecological'],
+    ['neuro', 'أعصاب', 'Neurological'],
+    ['msk', 'عضلي وعظمي', 'Musculoskeletal'],
+    ['skin', 'جلد', 'Skin'],
+    ['endo', 'غدد واستقلاب', 'Endocrine and metabolic'],
+    ['psy', 'نفسي وسلوكي', 'Psychiatric and behavioural'],
+    ['heme', 'دم ولمف', 'Haematological and lymphatic'],
+    ['ent', 'أنف وأذن وعين وحلق', 'ENT and eyes'],
+    ['ctx', 'سياق وخطر', 'Context and risk'],
   ];
   const FINDINGS = [
-    ['tearing', 'ألم نازل للظهر', ['نازل للظهر', 'tearing', 'dissection']],
-    ['pleuritic', 'ألم جنبي', ['جنبي', 'pleuritic']],
-    ['legswell', 'تورم ساق واحدة', ['تورم ساق', 'unilateral leg', 'dvt']],
-    ['focal', 'عجز عصبي بؤري', ['عجز بؤري', 'focal', 'hemiparesis', 'شلل نصفي']],
-    ['nuchal', 'تصلب رقبة', ['تصلب رقبه', 'nuchal', 'meningism']],
-    ['petech', 'نمشات/طفح نمشي', ['نمشات', 'petech', 'purpura', 'meningococcal']],
-    ['hemate', 'قيء دم', ['قيء دم', 'hematemesis', 'haematemesis']],
-    ['melena', 'براز أسود', ['براز اسود', 'melena']],
-    ['hemopt', 'دم مع الكحة', ['نفث دم', 'haemoptysis', 'hemoptysis']],
-    ['periton', 'ألم بطن منتشر مع دفاع', ['دفاع عضلي', 'rigid', 'peritonitis', 'منتشر']],
-    ['wheeze', 'صفير بالصدر', ['صفير', 'wheeze', 'asthma']],
-    ['crackles', 'خراخر بالصدر', ['خراخر', 'crackles', 'crepitations']],
-    ['cold', 'أطراف باردة/تعرق', ['اطراف بارده', 'cold', 'clammy', 'mottled']],
-    ['jvd', 'انتفاخ وريد الرقبة', ['وريد رقبه', 'jvd', 'jvp']],
-    ['olig', 'قلة بول', ['قله بول', 'oliguria', 'anuria']],
-    ['hypot', 'هبوط ضغط', ['هبوط ضغط', 'hypotension', 'shock', 'صدمه']],
-    ['tachyp', 'تنفس سريع', ['تنفس سريع', 'tachypnoea', 'tachypnea']],
-    ['hypox', 'نقص أكسجة', ['نقص اكسجه', 'hypoxia', 'spo2', 'hypoxaemia']],
-    ['fever-high', 'حرارة عالية', ['حراره عاليه', 'fever', 'hyperthermia']],
-    ['rigors', 'رجفة مع حرارة', ['رجفه', 'rigors', 'chills']],
-    ['confusion', 'تشوش ذهني', ['تشوش', 'confusion', 'delirium']],
-    ['hypogly', 'هبوط سكر', ['هبوط سكر', 'hypoglycaemia', 'hypoglycemia']],
-    ['ketotic', 'تنفس عميق مع سكر مرتفع', ['تنفس عميق', 'kussmaul', 'ketone', 'dka']],
-    ['preg-test', 'احتمال حمل', ['حمل', 'pregnan', 'ectopic']],
-    ['anticoag', 'على مضاد تخثر', ['مضاد تخثر', 'anticoagul', 'warfarin', 'doac']],
-    ['immunosupp', 'نقص مناعة/كيماوي', ['نقص مناعه', 'neutropen', 'chemo', 'immunosuppress']],
-    ['trauma-mech', 'آلية إصابة خطيرة', ['اليه اصابه', 'حادث', 'trauma', 'mechanism']],
-    ['burn', 'حرق', ['حرق', 'burn']],
-    ['olig-anuria', 'انقطاع بول', ['انقطاع بول', 'anuria']],
-    ['neck-stiff', 'ألم رقبة بعد حادث', ['الم رقبه', 'cervical', 'cspine']],
-    ['unresponsive', 'غير مستجيب / مش بيرد', ['غير مستجيب', 'unresponsive', 'لا يستجيب', 'not responding', 'توقف القلب', 'cardiac arrest']],
-    ['nopulse', 'بلا نبض مركزي', ['بلا نبض', 'no pulse', 'pulseless', 'نبض غائب']]
+    ['fatigue', 'إرهاق أو وهن عام', ['ارهاق', 'اجهاد', 'fatigue', 'وهن', 'lethargy', 'خمول'], 'Fatigue or generalised weakness', 'gen', 'sx'],
+    ['wtloss', 'فقدان وزن', ['فقدان وزن', 'نقص وزن', 'weight loss', 'نزول الوزن'], 'Weight loss', 'gen', 'sx'],
+    ['sweat', 'تعرق أو تعرق ليلي', ['تعرق', 'night sweat', 'drenching'], 'Sweating or night sweats', 'gen', 'sx'],
+    ['rigors', 'رجفة مع حرارة', ['رجفه', 'rigors', 'chills', 'قشعريره'], 'Rigors', 'gen', 'sx'],
+    ['anorexia', 'قلة شهية', ['شهيه', 'قله الاكل', 'رفض الاكل', 'anorexia', 'poor appetite'], 'Poor appetite', 'gen', 'sx'],
+    ['lymph', 'تضخم غدد لمفية', ['غدد لمفيه', 'lymphadenopathy', 'تضخم غدد', 'lymph node'], 'Lymphadenopathy', 'gen', 'sg'],
+    ['pallor', 'شحوب', ['شحوب', 'pallor'], 'Pallor', 'gen', 'sg'],
+    ['bruise', 'كدمات أو نزيف تحت الجلد', ['كدمات', 'bruise', 'ecchymos', 'purpuric'], 'Bruising', 'gen', 'sg'],
+    ['palp', 'خفقان', ['خفقان', 'palpitation'], 'Palpitations', 'cv', 'sx'],
+    ['exertional', 'ألم أو ضيق نفس مع المجهود', ['مجهود', 'exertion', 'exertional'], 'Symptoms on exertion', 'cv', 'sx'],
+    ['radiate', 'ألم منتشر للذراع أو الفك', ['ينتشر', 'يمتد', 'radiat', 'الذراع الايسر', 'left arm'], 'Pain radiating to arm or jaw', 'cv', 'sx'],
+    ['tearing', 'ألم نازل للظهر', ['نازل للظهر', 'tearing', 'dissection', 'تسلخ'], 'Tearing pain to the back', 'cv', 'sx'],
+    ['orthopnoea', 'ضيق نفس بالاستلقاء', ['استلقاء', 'orthopnoea', 'orthopnea', 'pnd', 'ليلي'], 'Orthopnoea or PND', 'cv', 'sx'],
+    ['legswell', 'تورم ساق واحدة', ['تورم ساق', 'leg swelling', 'dvt', 'تورم الطرف السفلي', 'وذمه ساق'], 'Unilateral leg swelling', 'cv', 'sg'],
+    ['jvd', 'انتفاخ وريد الرقبة', ['وريد رقبه', 'jvd', 'jvp'], 'Raised JVP', 'cv', 'sg'],
+    ['cold', 'أطراف باردة أو تعرق بارد', ['اطراف بارده', 'clammy', 'mottled', 'تعرق بارد', 'cold'], 'Cold or clammy peripheries', 'cv', 'sg'],
+    ['hypot', 'هبوط ضغط', ['هبوط ضغط', 'hypotension'], 'Hypotension', 'cv', 'sg'],
+    ['edema', 'تورم الطرفين', ['وذمه', 'edema', 'oedema', 'تورم الطرفين'], 'Bilateral oedema', 'cv', 'sg'],
+    ['syncope', 'إغماء أو قرب إغماء', ['اغماء', 'syncope', 'presyncope', 'قرب اغماء'], 'Syncope or pre-syncope', 'cv', 'sx'],
+    ['wheeze', 'صفير بالصدر', ['صفير', 'wheeze'], 'Wheeze', 'resp', 'sg'],
+    ['crackles', 'خراخر بالصدر', ['خراخر', 'crackles', 'crepitation'], 'Crackles', 'resp', 'sg'],
+    ['hemopt', 'دم مع الكحة', ['نفث دم', 'hemoptysis', 'haemoptysis'], 'Haemoptysis', 'resp', 'sx'],
+    ['sputum', 'بلغم أو قشع', ['بلغم', 'sputum', 'قشع'], 'Sputum production', 'resp', 'sx'],
+    ['stridor', 'صرير بالتنفس', ['صرير', 'stridor'], 'Stridor', 'resp', 'sg'],
+    ['cyanosis', 'زرقة', ['زرقه', 'cyanosis'], 'Cyanosis', 'resp', 'sg'],
+    ['pleuritic', 'ألم جنبي مع النفس', ['جنبي', 'pleuritic'], 'Pleuritic pain', 'resp', 'sx'],
+    ['tachyp', 'تنفس سريع', ['تنفس سريع', 'tachypnoea', 'tachypnea'], 'Tachypnoea', 'resp', 'sg'],
+    ['hypox', 'نقص أكسجة', ['نقص اكسجه', 'hypoxia', 'hypoxaemia', 'spo2', 'hypoxemic'], 'Hypoxaemia', 'resp', 'sg'],
+    ['nausea', 'غثيان', ['غثيان', 'nausea'], 'Nausea', 'gi', 'sx'],
+    ['vomit', 'قيء', ['قيء', 'vomit'], 'Vomiting', 'gi', 'sx'],
+    ['hemate', 'قيء دم', ['قيء دم', 'hematemesis', 'haematemesis'], 'Haematemesis', 'gi', 'sx'],
+    ['melena', 'براز أسود', ['براز اسود', 'melena', 'melaena'], 'Melaena', 'gi', 'sx'],
+    ['hematochezia', 'دم أحمر في البراز', ['دم في البراز', 'hematochezia', 'hematochesia', 'دم احمر'], 'Haematochezia', 'gi', 'sx'],
+    ['diarr', 'إسهال', ['اسهال', 'diarrh'], 'Diarrhoea', 'gi', 'sx'],
+    ['constip', 'إمساك', ['امساك', 'constipation'], 'Constipation', 'gi', 'sx'],
+    ['abd', 'ألم بطن', ['الم بطن', 'abdominal pain'], 'Abdominal pain', 'gi', 'sx'],
+    ['ruq', 'ألم أعلى البطن الأيمن', ['مراره', 'ruq', 'right upper quadrant', 'اعلي البطن الايمن'], 'Right upper quadrant pain', 'gi', 'sx'],
+    ['epigastric', 'ألم أعلى البطن', ['اعلي البطن', 'epigastric', 'شرسوفي'], 'Epigastric pain', 'gi', 'sx'],
+    ['periton', 'بطن خشبي أو دفاع', ['دفاع', 'rigid', 'peritonitis', 'بطن خشبي'], 'Rigid abdomen or guarding', 'gi', 'sg'],
+    ['distension', 'انتفاخ بطن', ['انتفاخ', 'distension', 'bloating'], 'Abdominal distension', 'gi', 'sg'],
+    ['dysphagia', 'صعوبة بلع', ['عسر بلع', 'dysphagia', 'صعوبه بلع'], 'Dysphagia', 'gi', 'sx'],
+    ['jaundice', 'يرقان', ['يرقان', 'jaundice', 'صفار'], 'Jaundice', 'gi', 'sg'],
+    ['olig', 'قلة البول', ['قله بول', 'oliguria'], 'Oliguria', 'gu', 'sg'],
+    ['olig-anuria', 'انقطاع البول', ['انقطاع بول', 'anuria'], 'Anuria', 'gu', 'sg'],
+    ['dysuria', 'حرقان أو عسر بول', ['عسر بول', 'dysuria', 'حرقان بول'], 'Dysuria', 'gu', 'sx'],
+    ['hematuria', 'دم في البول', ['بول دموي', 'hematuria', 'haematuria'], 'Haematuria', 'gu', 'sx'],
+    ['polyuria', 'كثرة تبول', ['كثره تبول', 'polyuria', 'تبول متكرر'], 'Polyuria', 'gu', 'sx'],
+    ['flank', 'ألم في الخاصرة', ['خاصره', 'flank', 'الم جانب'], 'Flank pain', 'gu', 'sx'],
+    ['scrotal', 'ألم أو تورم بالخصية', ['خصيه', 'scrotal', 'testicular'], 'Scrotal pain or swelling', 'gu', 'sg'],
+    ['preg-test', 'احتمال حمل', ['حمل', 'pregnan', 'ectopic', 'gravida'], 'Possible pregnancy', 'ob', 'sx'],
+    ['pvbleed', 'نزيف مهبلي', ['نزيف مهبلي', 'vaginal bleed', 'نزيف رحمي'], 'Vaginal bleeding', 'ob', 'sx'],
+    ['pelvic', 'ألم أسفل البطن أو الحوض', ['حوض', 'pelvic', 'اسفل البطن'], 'Pelvic or lower abdominal pain', 'ob', 'sx'],
+    ['headache', 'صداع', ['صداع', 'headache'], 'Headache', 'neuro', 'sx'],
+    ['thunder', 'صداع مفاجئ شديد', ['صداع مفاجئ', 'thunderclap'], 'Sudden severe headache', 'neuro', 'sx'],
+    ['focal', 'عجز عصبي بؤري', ['عجز بؤري', 'focal', 'hemiparesis', 'شلل نصفي', 'ضعف نصفي'], 'Focal neurological deficit', 'neuro', 'sg'],
+    ['numb', 'خدر أو تنميل', ['خدر', 'numbness', 'تنميل', 'paraesthesia'], 'Numbness or paraesthesia', 'neuro', 'sx'],
+    ['seiz', 'تشنج', ['تشنج', 'seizure', 'convulsion'], 'Seizure', 'neuro', 'sx'],
+    ['loc', 'فقدان وعي', ['فقدان وعي', 'غيبوبه', 'loss of consciousness', 'unconscious'], 'Loss of consciousness', 'neuro', 'sx'],
+    ['confusion', 'تشوش ذهني أو هياج', ['تشوش', 'confusion', 'delirium'], 'Confusion or agitation', 'neuro', 'sg'],
+    ['nuchal', 'تصلب رقبة', ['تصلب رقبه', 'nuchal', 'meningism'], 'Neck stiffness', 'neuro', 'sg'],
+    ['photophobia', 'رهاب الضوء', ['رهاب ضوء', 'photophobia', 'حساسيه ضوء'], 'Photophobia', 'neuro', 'sg'],
+    ['ataxia', 'دوار أو عدم اتزان', ['ترنح', 'ataxia', 'دوار', 'دوخه', 'vertigo', 'dizziness'], 'Dizziness or unsteadiness', 'neuro', 'sg'],
+    ['diplopia', 'رؤية مزدوجة', ['رؤيه مزدوجه', 'diplopia'], 'Diplopia', 'neuro', 'sx'],
+    ['weakness', 'ضعف عضلي', ['ضعف', 'weakness'], 'Muscle weakness', 'neuro', 'sx'],
+    ['neck-stiff', 'ألم رقبة بعد حادث', ['الم رقبه', 'cervical', 'cspine', 'c-spine'], 'Neck pain after trauma', 'neuro', 'sx'],
+    ['backpain', 'ألم ظهر', ['الم ظهر', 'back pain', 'الم اسفل الظهر'], 'Back pain', 'msk', 'sx'],
+    ['joint', 'ألم أو تورم مفصل', ['مفصل', 'joint', 'مفاصل'], 'Joint pain or swelling', 'msk', 'sx'],
+    ['limb', 'كسر أو تشوه في طرف', ['كسر', 'fracture', 'تشوه'], 'Limb fracture or deformity', 'msk', 'sg'],
+    ['rash', 'طفح جلدي', ['طفح', 'rash', 'urticaria', 'هرش'], 'Rash', 'skin', 'sg'],
+    ['petech', 'نمشات أو طفح نزفي', ['نمشات', 'petech', 'purpura'], 'Petechiae or purpura', 'skin', 'sg'],
+    ['cellulitis', 'احمرار وتورم موضعي', ['احمرار موضعي', 'cellulitis', 'التهاب جلدي', 'التهاب النسيج'], 'Localised redness and swelling', 'skin', 'sg'],
+    ['wound', 'جرح أو خراج', ['جرح', 'wound', 'خراج', 'abscess'], 'Wound or abscess', 'skin', 'sg'],
+    ['ulcer', 'قرحة', ['قرحه', 'ulcer'], 'Ulcer', 'skin', 'sg'],
+    ['itch', 'حكة', ['حكه', 'itch', 'pruritus', 'هرش'], 'Pruritus', 'skin', 'sx'],
+    ['polydipsia', 'عطش شديد', ['عطش', 'polydipsia'], 'Polydipsia', 'endo', 'sx'],
+    ['ketotic', 'تنفس عميق مع سكر مرتفع', ['تنفس عميق', 'kussmaul', 'ketone', 'dka'], 'Deep breathing with hyperglycaemia', 'endo', 'sg'],
+    ['hypogly', 'هبوط سكر', ['هبوط سكر', 'hypoglycaemia', 'hypoglycemia'], 'Hypoglycaemia', 'endo', 'sg'],
+    ['heat', 'تعرض لحر شديد', ['ضربه حراره', 'heat stroke', 'اجهاد حراري', 'heat exposure'], 'Heat exposure', 'endo', 'sx'],
+    ['hypothermia', 'انخفاض حرارة الجسم', ['انخفاض حراره', 'hypotherm'], 'Hypothermia', 'endo', 'sg'],
+    ['fever-high', 'حرارة عالية', ['حراره عاليه', 'hyperthermia', 'fever'], 'High fever', 'endo', 'sg'],
+    ['weight-gain', 'زيادة وزن', ['زياده وزن', 'weight gain'], 'Weight gain', 'endo', 'sx'],
+    ['agitation', 'هياج أو عدوانية', ['هياج', 'agitation', 'عدواني'], 'Agitation or aggression', 'psy', 'sg'],
+    ['suicide', 'أفكار أو محاولة إيذاء ذاتي', ['انتحار', 'suicid', 'ايذاء ذاتي', 'self harm'], 'Suicidal ideation or self-harm', 'psy', 'sx'],
+    ['anxiety', 'قلق أو نوبة هلع', ['قلق', 'anxiety', 'panic'], 'Anxiety or panic', 'psy', 'sx'],
+    ['depression', 'أعراض اكتئاب', ['اكتئاب', 'depress'], 'Depressive symptoms', 'psy', 'sx'],
+    ['withdrawal', 'أعراض انسحاب', ['انسحاب', 'withdrawal', 'سحب دواء'], 'Withdrawal symptoms', 'psy', 'sg'],
+    ['transfusion', 'تفاعل نقل دم', ['نقل دم', 'transfusion reaction', 'transfusion'], 'Transfusion reaction', 'heme', 'sg'],
+    ['sorethroat', 'ألم بالزور', ['الم زور', 'sore throat', 'لوزتين', 'tonsil'], 'Sore throat', 'ent', 'sx'],
+    ['earpain', 'ألم أو إفراز بالأذن', ['الم اذن', 'ear pain', 'ear discharge', 'اذن'], 'Ear pain or discharge', 'ent', 'sx'],
+    ['eye', 'احمرار أو ألم بالعين', ['احمرار عين', 'الم عين', 'التهاب الملتحمه', 'قرنيه', 'vision loss', 'conjunctivitis', 'corneal'], 'Red or painful eye', 'ent', 'sg'],
+    ['neckmass', 'تورم بالرقبة', ['تورم رقبه', 'neck mass', 'neck swelling'], 'Neck swelling', 'ent', 'sg'],
+    ['epistaxis', 'نزيف من الأنف', ['نزيف انف', 'epistaxis'], 'Epistaxis', 'ent', 'sx'],
+    ['anticoag', 'على مضاد تخثر', ['مضاد تخثر', 'anticoagul', 'warfarin', 'doac'], 'On anticoagulation', 'ctx', 'sx'],
+    ['immunosupp', 'نقص مناعة أو كيماوي', ['نقص مناعه', 'neutropen', 'chemo', 'immunosuppress'], 'Immunosuppression or chemotherapy', 'ctx', 'sx'],
+    ['trauma-mech', 'آلية إصابة خطيرة', ['اليه اصابه', 'mechanism of injury', 'حادث', 'trauma'], 'Significant injury mechanism', 'ctx', 'sx'],
+    ['burn', 'حرق', ['حرق', 'burn'], 'Burn', 'ctx', 'sg'],
+    ['poison', 'تسمم أو جرعة زائدة', ['تسمم', 'poison', 'overdose', 'جرعه زياده'], 'Poisoning or overdose', 'ctx', 'sx'],
+    ['unresponsive', 'غير مستجيب', ['غير مستجيب', 'unresponsive', 'لا يستجيب', 'cardiac arrest', 'توقف القلب'], 'Unresponsive', 'ctx', 'sg'],
+    ['nopulse', 'بلا نبض مركزي', ['بلا نبض', 'pulseless', 'no pulse'], 'No central pulse', 'ctx', 'sg'],
+    ['sepsis', 'صدمة إنتانية محتملة', ['صدمه انتانيه', 'septic shock'], 'Probable septic shock', 'ctx', 'sg'],
   ];
-  S.tool = S.tool || { comp: '', finds: new Set(), ran: false };
 
-  function toolScore(c, compProbe, probes) {
-    const text = N([c.pres.ar, c.pres.en, c.title.ar, c.title.en, (c.dx || []).join(' '), (c.tags || []).join(' '),
+  function toolScore(c, compProbes, probes) {
+    const text = TT([c.pres.ar, c.pres.en, c.title.ar, c.title.en, (c.dx || []).join(' '), (c.tags || []).join(' '),
       (c.first || []).join(' '), (c.steps || []).join(' '), (c.red || []).join(' '), (c.workup || []).join(' '),
       (c.tx || []).join(' '), (c.disp || []).join(' '), (c.scope || '')].join(' '));
-    let compHit = 0;
-    if (compProbe) {
-      const terms = compProbe.terms || [];
-      for (const t of terms) if (text.includes(N(t))) { compHit = 1; break; }
+    const compHits = [], compKeys = [];
+    for (const cp of compProbes) {
+      if ((cp.terms || []).some((x) => hasTerm(text, x))) { compHits.push(cp.label); compKeys.push(cp.key); }
     }
     const matched = [];
     for (const p of probes) {
-      const terms = p.terms || [];
-      if (terms.some((t) => text.includes(N(t)))) matched.push(p.label);
+      if ((p.terms || []).some((x) => hasTerm(text, x))) matched.push({ label: p.label, kind: p.kind || 'sx' });
     }
-    const score = compHit * 2 + matched.length * 2 + (c.status !== 'stub' ? 1 : 0);
-    return { c, score, matched, compHit };
+    const score = compHits.length * 2 + matched.length * 2 + (c.status !== 'stub' ? 1 : 0);
+    return { c, score, matched, compHits, compKeys };
   }
 
   /* Arrest and post-arrest protocols only exist for a patient who is not
@@ -1603,15 +1683,48 @@ function startApp() {
   ];
   const TOOL_VIT = ['hr', 'sbp', 'dbp', 'rr', 'spo2', 'temp', 'gcs'];
   const TOOL_LAB = ['glu', 'lac', 'k', 'na', 'cr', 'hb', 'wbc', 'plt', 'trop', 'ph', 'pao2', 'paco2', 'hco3', 'inr', 'bili', 'lip'];
-  const TOOL_SEX = [['m', 'ذكر'], ['f', 'أنثى']];
+  const TOOL_SEX = [['m', 'ذكر', 'Male'], ['f', 'أنثى', 'Female']];
 
   function toolState() {
-    if (!S.tool) S.tool = { comp: '', finds: new Set(), sex: '', vals: {}, ran: false };
-    if (!S.tool.finds) S.tool.finds = new Set();
-    if (!S.tool.vals) S.tool.vals = {};
-    return S.tool;
+    if (!S.tool) S.tool = {};
+    const t = S.tool;
+    if (!t.finds) t.finds = new Set();
+    if (!t.vals) t.vals = {};
+    if (!t.comps) t.comps = t.comp ? [t.comp] : [];
+    if (typeof t.free !== 'string') t.free = '';
+    if (!t.open) t.open = new Set(['gen']);
+    if (typeof t.fq !== 'string') t.fq = '';
+    return t;
   }
   const tNum = (v) => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) ? x : NaN; };
+
+  /* A finding matches a card when its own vocabulary appears in the card text.
+     Matching starts at a word boundary and ignores the Arabic definite article,
+     so "فقدان الشهية" matches "فقدان شهية" while "حمل" does not match "تحمل". */
+  function TT(s) { return N(s).replace(/(^|\s)ال/g, '$1'); }
+  function hasTerm(text, term) {
+    const t = TT(term);
+    if (!t) return false;
+    let i = text.indexOf(t);
+    while (i > -1) {
+      if (i === 0 || text.charAt(i - 1) === ' ') return true;
+      i = text.indexOf(t, i + 1);
+    }
+    return false;
+  }
+  const findLabel = (f) => (S.lang === 'en' ? f[3] : f[1]);
+  const findKind = (key) => { const f = FINDINGS.find((x) => x[0] === key); return f ? f[5] : 'sx'; };
+  const kindLabel = (kind) => (kind === 'sg'
+    ? (S.lang === 'en' ? 'Sign' : 'علامة')
+    : (S.lang === 'en' ? 'Symptom' : 'عَرَض'));
+  const groupLabel = (g) => (S.lang === 'en' ? g[2] : g[1]);
+  function findMatchQ(f, q) {
+    const s = N(q);
+    if (!s) return true;
+    if (N(f[1]).indexOf(s) > -1) return true;
+    if (N(f[3]).indexOf(s) > -1) return true;
+    return f[2].some((x) => N(x).indexOf(s) > -1);
+  }
 
   /* Vitals that behave like findings, so an entered number can rank a protocol
      the same way a tapped chip does. */
@@ -1681,7 +1794,8 @@ function startApp() {
 
   function viewTool() {
     const t = toolState();
-    const comp = COMPLAINTS.find((x) => x[0] === t.comp);
+    const en = S.lang === 'en';
+    const comps = t.comps.map((k) => COMPLAINTS.find((x) => x[0] === k)).filter(Boolean);
     const finds = FINDINGS.filter((f) => t.finds.has(f[0]));
     const derived = toolDerived(t);
     const entered = TOOL_NUM.filter((x) => String(t.vals[x[0]] || '').trim() !== '');
@@ -1692,97 +1806,170 @@ function startApp() {
       const derivedFinds = FINDINGS.filter((f) => derived.indexOf(f[0]) > -1);
       const arrestNow = toolArrestTriggered(t);
       const probes = [];
-      for (const f of finds) probes.push({ label: f[1], terms: f[2] });
+      for (const f of finds) probes.push({ label: findLabel(f), terms: f[2], kind: f[5] });
       for (const f of derivedFinds) {
         const vk = TOOL_DERIVED_VAL[f[0]];
         const vv = vk ? t.vals[vk] : '';
-        probes.push({ label: f[1] + (vv ? ' (' + vk.toUpperCase() + ' ' + vv + ')' : ''), terms: f[2] });
+        probes.push({ label: findLabel(f) + (vv ? ' (' + vk.toUpperCase() + ' ' + vv + ')' : ''), terms: f[2], kind: 'sg' });
       }
-      const compProbe = comp ? { label: comp[1], terms: comp[2] } : null;
+      const compProbes = comps.map((c) => ({ key: c[0], label: en ? c[3] : c[1], terms: c[2] }));
       let scored = [];
-      if (compProbe || probes.length) {
+      if (compProbes.length || probes.length) {
         scored = CARDS
           .filter((c) => !TOOL_NORANK.has(c.id) && (!TOOL_GATE.has(c.id) || arrestNow))
-          .map((c) => toolScore(c, compProbe, probes))
-          .filter((x) => x.compHit || x.matched.length);
+          .map((c) => toolScore(c, compProbes, probes))
+          .filter((x) => x.compHits.length || x.matched.length);
         for (const x of scored) if (x.c.id === 'arrest') x.score += 4;
         scored.sort((a, b) => b.score - a.score);
       }
-      const top = scored.slice(0, 12);
+      /* Each chosen complaint keeps its own top hits, so a second complaint
+         cannot push the first one's cases off the list. */
+      const top = [], seen = new Set();
+      for (const cp of compProbes) {
+        const mine = scored.filter((x) => x.compKeys.indexOf(cp.key) > -1).slice(0, 3);
+        for (const m of mine) {
+          if (!seen.has(m.c.id)) { seen.add(m.c.id); top.push(m); }
+        }
+      }
+      for (const x of scored) {
+        if (top.length >= 12) break;
+        if (!seen.has(x.c.id)) { seen.add(x.c.id); top.push(x); }
+      }
+      top.sort((a, b) => b.score - a.score);
 
       const parts = [];
-      if (comp) parts.push('العرض: ' + comp[1]);
-      if (t.vals.age) parts.push('السن: ' + t.vals.age);
-      if (t.sex) parts.push('الجنس: ' + (t.sex === 'f' ? 'أنثى' : 'ذكر'));
-      if (finds.length) parts.push('علامات مختارة: ' + finds.map((f) => f[1]).join('، '));
-      if (derivedFinds.length) parts.push('علامات من الأرقام: ' + derivedFinds.map((f) => f[1]).join('، '));
-      if (entered.length) parts.push('قيم مدخلة: ' + entered.map((x) => x[0].toUpperCase() + ' ' + t.vals[x[0]]).join(' · '));
-      if (!arrestNow && (comp || probes.length)) parts.push('بروتوكولات توقف القلب مستبعدة: مفيش فقدان وعي ولا غياب نبض ولا GCS 8 أو أقل');
+      if (compProbes.length) parts.push((en ? 'Complaint: ' : 'العرض: ') + compProbes.map((c) => c.label).join(' + '));
+      if (t.vals.age) parts.push((en ? 'Age: ' : 'السن: ') + t.vals.age);
+      if (t.sex) parts.push((en ? 'Sex: ' : 'الجنس: ') + (t.sex === 'f' ? (en ? 'Female' : 'أنثى') : (en ? 'Male' : 'ذكر')));
+      const sxSel = finds.filter((f) => f[5] === 'sx'), sgSel = finds.filter((f) => f[5] === 'sg');
+      if (sxSel.length) parts.push((en ? 'Symptoms: ' : 'أعراض: ') + sxSel.map((f) => findLabel(f)).join(en ? ', ' : '، '));
+      if (sgSel.length) parts.push((en ? 'Signs: ' : 'علامات: ') + sgSel.map((f) => findLabel(f)).join(en ? ', ' : '، '));
+      if (derivedFinds.length) parts.push((en ? 'Signs from the numbers: ' : 'علامات من الأرقام: ') + derivedFinds.map((f) => findLabel(f)).join(en ? ', ' : '، '));
+      if (entered.length) parts.push((en ? 'Values: ' : 'قيم مدخلة: ') + entered.map((x) => x[0].toUpperCase() + ' ' + t.vals[x[0]]).join(' · '));
+      if (!arrestNow && (compProbes.length || probes.length)) parts.push(en ? 'Cardiac arrest protocols excluded: no unresponsiveness, no absent pulse, GCS above 8' : 'بروتوكولات توقف القلب مستبعدة: مفيش فقدان وعي ولا غياب نبض ولا GCS 8 أو أقل');
 
       const banner = red.length
-        ? `<div class="tool-alert"><h3>علامات حمراء في اللي دخلته</h3><ul>${red.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`
+        ? `<div class="tool-alert"><h3>${en ? 'Red flags in what you entered' : 'علامات حمراء في اللي دخلته'}</h3><ul>${red.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`
         : ((entered.length || finds.length)
-          ? `<div class="tool-ok">مفيش علامة حمراء في الأرقام والعلامات اللي دخلتها. ده مش معناه إن الحالة سليمة: العلامات بتتغير بسرعة، وقيّم المريض سريرياً.</div>`
+          ? `<div class="tool-ok">${en ? 'No red flag in the numbers and findings you entered. That does not mean the patient is well: findings change quickly, so assess the patient yourself.' : 'مفيش علامة حمراء في الأرقام والعلامات اللي دخلتها. ده مش معناه إن الحالة سليمة: العلامات بتتغير بسرعة، وقيّم المريض سريرياً.'}</div>`
           : '');
       const summary = parts.length
         ? `<div class="tool-sum">${parts.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`
         : '';
+      const freeBox = t.free.trim()
+        ? `<div class="tool-free"><b>${en ? 'Your own words:' : 'كلامك إنت:'}</b> <span data-noi18n>${esc(t.free.trim())}</span><div class="kbd">${en ? 'Kept with the case. It does not affect the ranking.' : 'بيتحفظ مع الحالة، ومش بيدخل في ترتيب الاحتمالات.'}</div></div>`
+        : '';
 
       let body;
-      if (!comp && !finds.length && !entered.length) {
-        body = `<p class="empty">لسه مفيش بيانات. اختار العرض الأساسي، أو علّم علامة واحدة على الأقل، أو اكتب السن والعلامات الحيوية، وبعدها اضغط "اعرض الاحتمالات".</p>`;
-      } else if (!comp && !allFinds.length) {
-        body = `<p class="empty">دخلت أرقام من غير عرض أو علامة. العلامات الحيوية لوحدها مش بتحدد احتمالات — اختار العرض الأساسي من فوق (أو علّم علامة) وبعدها اعرض الاحتمالات. العلامات الحمراء فوق شغالة بالكامل من الأرقام.</p>`;
+      if (!compProbes.length && !finds.length && !entered.length) {
+        body = `<p class="empty">${en ? 'No data yet. Choose a chief complaint, or tick at least one symptom, or enter age and vitals, then press show possibilities.' : 'لسه مفيش بيانات. اختار العرض الأساسي، أو علّم علامة واحدة على الأقل، أو اكتب السن والعلامات الحيوية، وبعدها اضغط "اعرض الاحتمالات".'}</p>`;
+      } else if (!compProbes.length && !probes.length) {
+        body = `<p class="empty">${en ? 'Numbers without a complaint or a symptom. Vitals alone do not rank possibilities — choose a chief complaint above (or tick a symptom), then show possibilities. The red flags above work from the numbers alone.' : 'دخلت أرقام من غير عرض أو علامة. العلامات الحيوية لوحدها مش بتحدد احتمالات — اختار العرض الأساسي من فوق (أو علّم علامة) وبعدها اعرض الاحتمالات. العلامات الحمراء فوق شغالة بالكامل من الأرقام.'}</p>`;
       } else if (!top.length) {
-        body = `<p class="empty">مفيش بطاقات مطابقة للعرض والعلامات اللي اختارتها. جرّب عرض أعم، أو علّم علامة أقل، أو ابحث بالكلمة من فوق.</p>`;
+        body = `<p class="empty">${en ? 'No card matches the complaint and findings you chose. Try a broader complaint, tick fewer findings, or search the word from the top bar.' : 'مفيش بطاقات مطابقة للعرض والعلامات اللي اختارتها. جرّب عرض أعم، أو علّم علامة أقل، أو ابحث بالكلمة من فوق.'}</p>`;
       } else {
-        body = `<section class="group"><h2>الاحتمالات المرشحة <span class="h-en">${top.length}</span></h2>
-          <p class="lead">الترتيب على أساس تطابق العرض والعلامات مع نص البطاقة. القوة وصفية (قوي/متوسط/ضعيف) ومش نسبة احتمال.</p>
+        body = `<section class="group"><h2>${en ? 'Ranked possibilities' : 'الاحتمالات المرشحة'} <span class="h-en">${top.length}</span></h2>
+          <p class="lead">${en ? 'Ranked by how well the complaint and the findings match the card text. Strength is descriptive (strong / moderate / weak), not a probability.' : 'الترتيب على أساس تطابق العرض والعلامات مع نص البطاقة. القوة وصفية (قوي/متوسط/ضعيف) ومش نسبة احتمال.'}</p>
           <div class="list">${top.map((x) => {
             const cls = x.score >= 6 ? 'strong' : (x.score >= 4 ? 'mid' : 'weak');
-            const strength = x.score >= 6 ? 'تطابق قوي' : (x.score >= 4 ? 'تطابق متوسط' : 'تطابق ضعيف');
+            const strength = en ? (x.score >= 6 ? 'strong match' : (x.score >= 4 ? 'moderate match' : 'weak match')) : (x.score >= 6 ? 'تطابق قوي' : (x.score >= 4 ? 'تطابق متوسط' : 'تطابق ضعيف'));
+            const why = [];
+            if (x.compHits.length) why.push((en ? 'Complaint: ' : 'العرض: ') + x.compHits.join(' + '));
+            for (const m of x.matched) why.push(kindLabel(m.kind) + ': ' + m.label);
+            if (TOOL_GATE.has(x.c.id)) why.push(en ? 'Cardiac arrest / unresponsive' : 'توقف قلب / غير مستجيب');
             return `<button class="row tool-row" data-go="card/${x.c.id}">
               <span class="row-main"><span class="row-ar">${md(x.c.pres.ar)} <span class="strength st-${cls}">${strength}</span></span>
               <span class="row-en">${esc(x.c.title.en || '')}</span>
               <span class="row-tags">${specBadge(x.c.spec)}${secBadge(x.c.sec)}${stubTag(x.c)}</span>
-              ${(() => {
-                const why = [];
-                if (x.compHit && comp) why.push('العرض: ' + comp[1]);
-                for (const m of x.matched) why.push(m);
-                if (TOOL_GATE.has(x.c.id)) why.push('توقف قلب / غير مستجيب');
-                return why.length ? `<span class="matched">ليه ظهر: ${esc(why.join(' · '))}</span>` : '';
-              })()}</span>
+              ${why.length ? `<span class="matched">${en ? 'Why it appeared: ' : 'ليه ظهر: '}${esc(why.join(' · '))}</span>` : ''}</span>
               <span class="chev">›</span></button>`;
           }).join('')}</div></section>`;
       }
-      out = `<div id="tool-res">${banner}${summary}${body}</div>`;
+
+      /* plain text of the whole case, for the copy button */
+      const lines = [];
+      lines.push((en ? 'Case summary' : 'ملخص الحالة'));
+      if (parts.length) lines.push(parts.map((x) => '- ' + x).join('\n'));
+      if (red.length) lines.push((en ? 'Red flags:' : 'علامات حمراء:') + '\n' + red.map((r) => '- ' + r).join('\n'));
+      if (top.length) lines.push((en ? 'Ranked possibilities:' : 'احتمالات مرشحة:') + '\n' + top.map((x, i) => `${i + 1}. ${x.c.pres.ar} (${x.c.title.en || ''})`).join('\n'));
+      if (t.free.trim()) lines.push((en ? 'Own words (does not affect the ranking):' : 'كلامك إنت (مش بيدخل في الترتيب):') + '\n' + t.free.trim());
+      S.toolLast = lines.join('\n\n');
+
+      out = `<div id="tool-res">${banner}${summary}${freeBox}${body}
+        <div class="quick"><button class="qbtn" data-act="tool-copy">${en ? 'Copy the summary' : 'انسخ الملخص'}</button></div></div>`;
     }
 
-    return `<div class="crumb"><button class="link" data-go="">الرئيسية</button> / أداة الحالة</div>
-      <h1 class="page">أداة الحالة <span class="h-en">Case tool</span></h1>
-      <p class="lead">اكتب العرض والعلامات الحيوية وأهم التحاليل. الأداة بترتب البطاقات القريبة وتقول قوة التطابق بكلمة (قوي/متوسط/ضعيف) — مفيش نسبة احتمال ومفيش تشخيص. التحليل جوه الجهاز، ومفيش خانة للاسم.</p>
-      <div class="tool-sec"><h2>1. العرض الأساسي</h2>
-        ${toolChipRow(COMPLAINTS.map(([k, ar]) => [k, ar]), new Set(t.comp ? [t.comp] : []), 'tool-comp')}
+    const compChips = COMPLAINTS.map(([k, ar, terms, cen]) => {
+      const on = t.comps.indexOf(k) > -1;
+      return `<button class="tag ${on ? 'on' : ''}" data-act="tool-comp" data-id="${k}" aria-pressed="${on ? 'true' : 'false'}">${esc(en ? cen : ar)}</button>`;
+    }).join('');
+
+    const q = t.fq || '';
+    const chipOf = (f) => {
+      const on = t.finds.has(f[0]);
+      return `<button class="tag ${on ? 'on' : ''}" data-act="tool-find" data-id="${f[0]}" aria-pressed="${on ? 'true' : 'false'}">${esc(findLabel(f))}</button>`;
+    };
+    const subBlock = (kind, items) => {
+      if (!items.length) return '';
+      return `<div class="fsub"><div class="fsub-h">${kind === 'sx' ? (en ? 'Symptoms — what he reports' : 'أعراض — اللي المريض بيقولها') : (en ? 'Signs — what you find on examination' : 'علامات — اللي بتلاقيها في الفحص')} <span class="h-en">${items.length}</span></div>
+        <div class="chips big">${items.map(chipOf).join('')}</div></div>`;
+    };
+    const groups = TOOL_GROUPS.map((g) => {
+      const items = FINDINGS.filter((f) => f[4] === g[0]);
+      const shown = q ? items.filter((f) => findMatchQ(f, q)) : items;
+      if (!shown.length) return '';
+      const sel = items.filter((f) => t.finds.has(f[0])).length;
+      const open = q ? true : t.open.has(g[0]);
+      const sx = shown.filter((f) => f[5] === 'sx'), sg = shown.filter((f) => f[5] === 'sg');
+      return `<section class="fgrp">
+        <button class="fgrp-h" data-act="tool-gopen" data-id="${g[0]}" aria-expanded="${open ? 'true' : 'false'}">
+          <span class="fg-name">${esc(groupLabel(g))}</span>
+          <span class="fg-n">${sx.length} ${en ? 'sx' : 'عَرَض'} · ${sg.length} ${en ? 'sg' : 'علامة'}${sel ? ' · ' + sel + ' ✓' : ''}</span>
+          <span class="chev">${open ? '▾' : '▸'}</span>
+        </button>
+        ${open ? `<div class="fbody">${subBlock('sx', sx)}${subBlock('sg', sg)}</div>` : ''}
+      </section>`;
+    }).join('');
+
+    const chosen = finds.length
+      ? `<div class="fchosen"><b>${en ? 'Selected:' : 'المختار:'}</b> ${finds.map((f) => `<button class="tag on" data-act="tool-find" data-id="${f[0]}" aria-pressed="true">${kindLabel(f[5])}: ${esc(findLabel(f))} ✕</button>`).join(' ')}</div>`
+      : '';
+
+    return `<div class="crumb"><button class="link" data-go="">${en ? 'Home' : 'الرئيسية'}</button> / ${en ? 'Case tool' : 'أداة الحالة'}</div>
+      <h1 class="page">${en ? 'Case tool' : 'أداة الحالة <span class="h-en">Case tool</span>'}</h1>
+      <p class="lead">${en ? 'Enter the presentation, the symptoms and the vitals. The tool ranks the closest cards and says how strong the match is (strong / moderate / weak) — no probability, no diagnosis. Everything runs on the device, and there is no field for a name.' : 'اكتب العرض والعلامات الحيوية وأهم التحاليل. الأداة بترتب البطاقات القريبة وتقول قوة التطابق بكلمة (قوي/متوسط/ضعيف) — مفيش نسبة احتمال ومفيش تشخيص. التحليل جوه الجهاز، ومفيش خانة للاسم.'}</p>
+      <div class="tool-sec"><h2>1. ${en ? 'Chief complaint' : 'العرض الأساسي'} <span class="h-en">${comps.length ? comps.length : ''}</span></h2>
+        <p class="kbd">${en ? 'You can choose more than one. Each one keeps its own top hits in the results.' : 'تقدر تختار أكتر من عرض. كل عرض بيحتفظ بأقرب نتايجه في النتائج.'}</p>
+        <div class="chips big">${compChips}</div>
       </div>
-      <div class="tool-sec"><h2>2. السن والجنس</h2>
+      <div class="tool-sec"><h2>2. ${en ? 'Age and sex' : 'السن والجنس'}</h2>
         <div class="tool-grid two">
-          <label class="tfield"><span>السن <em>سنة</em></span><input type="number" inputmode="numeric" step="1" data-tool="age" value="${attr(t.vals.age || '')}" placeholder="سنة"></label>
-          <div class="tfield"><span>الجنس</span><div class="chips">${TOOL_SEX.map(([k, ar]) => `<button class="tag ${t.sex === k ? 'on' : ''}" data-act="tool-sex" data-id="${k}">${esc(ar)}</button>`).join('')}</div></div>
+          <label class="tfield"><span>${en ? 'Age' : 'السن'} <em>${en ? 'years' : 'سنة'}</em></span><input type="number" inputmode="numeric" step="1" data-tool="age" value="${attr(t.vals.age || '')}" placeholder="${en ? 'years' : 'سنة'}"></label>
+          <div class="tfield"><span>${en ? 'Sex' : 'الجنس'}</span>
+            <div class="seg">${TOOL_SEX.map(([k, ar, sen]) => `<button class="segbtn${t.sex === k ? ' on' : ''}" data-act="tool-sex" data-id="${k}" aria-pressed="${t.sex === k ? 'true' : 'false'}">${esc(en ? sen : ar)}</button>`).join('')}</div>
+          </div>
         </div>
       </div>
-      <div class="tool-sec"><h2>3. العلامات الحيوية</h2>
+      <div class="tool-sec"><h2>3. ${en ? 'Symptoms and findings' : 'الأعراض والعلامات'} <span class="h-en">${t.finds.size}</span></h2>
+        <p class="kbd">${en ? 'Grouped the way a history is taken. Open the system you need, or search across all of them.' : 'مرتبة حسب أجهزة الجسم زي ما بتاخد التاريخ المرضي. افتح الجهاز اللي محتاجه، أو ابحث في الكل.'}</p>
+        <div class="herosearch"><span class="mag">⌕</span><input id="fq" type="search" placeholder="${en ? 'Search symptoms: pain, wheeze, bleeding…' : 'ابحث في الأعراض: ألم، صفير، نزيف…'}" aria-label="${en ? 'Search symptoms' : 'بحث في الأعراض'}" autocomplete="off" value="${esc(q)}"></div>
+        ${chosen}
+        <div class="fgroups">${groups}</div>
+      </div>
+      <div class="tool-sec"><h2>4. ${en ? 'Vital signs' : 'العلامات الحيوية'}</h2>
         <div class="tool-grid">${TOOL_VIT.map((k) => { const d = TOOL_NUM.find((x) => x[0] === k); return toolField(k, d[1], d[2], t.vals[k]); }).join('')}</div>
-        <div class="kbd">GCS من 3 (غيبوبة عميقة) إلى 15 (طبيعي). سيب أي خانة فاضية لو مش متاحة.</div>
+        <div class="kbd">${en ? 'GCS runs from 3 (deep coma) to 15 (normal). Leave any field empty if it is not available.' : 'GCS من 3 (غيبوبة عميقة) إلى 15 (طبيعي). سيب أي خانة فاضية لو مش متاحة.'}</div>
       </div>
-      <div class="tool-sec"><h2>4. العلامات الموجودة</h2>
-        ${toolChipRow(FINDINGS.map(([k, ar]) => [k, ar]), t.finds, 'tool-find')}
-      </div>
-      <div class="tool-sec"><h2>5. أهم التحاليل</h2>
+      <div class="tool-sec"><h2>5. ${en ? 'Key labs' : 'أهم التحاليل'}</h2>
         <div class="tool-grid">${TOOL_LAB.map((k) => { const d = TOOL_NUM.find((x) => x[0] === k); return toolField(k, d[1], d[2], t.vals[k]); }).join('')}</div>
       </div>
+      <div class="tool-sec"><h2>6. ${en ? 'Anything not in the lists' : 'أي حاجة مش في القوايم'}</h2>
+        <p class="kbd">${en ? 'Your own words. It is kept with the case and shown in the summary you copy, and it does not feed the ranking: the tool ranks on the ticked findings and the numbers only.' : 'بكلماتك إنت. بيتحفظ مع الحالة وبيظهر في الملخص اللي بتنسخه، ومش بيدخل في ترتيب الاحتمالات: الأداة بترتب على العلامات المختارة والأرقام بس.'}</p>
+        <textarea class="freebox" data-tool-free rows="3" placeholder="${en ? 'For example: the pain is worse on a deep breath, he had an abdominal operation years ago, and he takes a lot of painkillers…' : 'مثال: الألم بيزيد مع النفس العميق، وعنده عملية قديمة في البطن، وبياخد مسكنات كتير…'}">${esc(t.free)}</textarea>
+      </div>
       <div class="tool-sec tool-actions">
-        <button class="act primary" data-act="tool-run">اعرض الاحتمالات</button>
-        <button class="act" data-act="tool-reset">امسح</button>
+        <button class="act primary" data-act="tool-run">${en ? 'Show possibilities' : 'اعرض الاحتمالات'}</button>
+        <button class="act" data-act="tool-reset">${en ? 'Clear' : 'امسح'}</button>
       </div>
       ${out}`;
   }
@@ -2249,8 +2436,38 @@ function startApp() {
   const HOT = hotCards();
 
   /* ---------- case tool inputs ---------- */
+  function fallbackCopy(txt) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
   function wireTool() {
     const t = toolState();
+    const free = view.querySelector('[data-tool-free]');
+    if (free) {
+      free.addEventListener('input', () => { t.free = free.value; });
+      free.addEventListener('change', () => { t.free = free.value; });
+    }
+    const fq = document.getElementById('fq');
+    if (fq) {
+      fq.addEventListener('input', () => {
+        t.fq = fq.value;
+        const keep = window.scrollY || window.pageYOffset || 0;
+        render();
+        try { window.scrollTo(0, keep); } catch (e) {}
+        const again = document.getElementById('fq');
+        if (again) { again.focus(); try { again.setSelectionRange(again.value.length, again.value.length); } catch (e) {} }
+      });
+    }
     const els = view.querySelectorAll('[data-tool]');
     for (let i = 0; i < els.length; i++) {
       const el = els[i];
@@ -2439,11 +2656,31 @@ function startApp() {
         if (!ok) toast('الطباعة متاحة في النسخة المستقلة أو من متصفحك (اطبع ← حفظ كـ PDF).');
         break;
       }
-      case 'tool-comp': { const t = toolState(); t.comp = t.comp === id ? '' : id; t.ran = false; render(); break; }
-      case 'tool-sex': { const t = toolState(); t.sex = t.sex === id ? '' : id; t.ran = false; render(); break; }
-      case 'tool-find': { const t = toolState(); if (t.finds.has(id)) t.finds.delete(id); else t.finds.add(id); t.ran = false; render(); break; }
+      case 'tool-comp': {
+        const t = toolState();
+        const i = t.comps.indexOf(id);
+        if (i > -1) t.comps.splice(i, 1); else t.comps.push(id);
+        t.ran = false; render(true); break;
+      }
+      case 'tool-sex': { const t = toolState(); t.sex = t.sex === id ? '' : id; t.ran = false; render(true); break; }
+      case 'tool-find': { const t = toolState(); if (t.finds.has(id)) t.finds.delete(id); else t.finds.add(id); t.ran = false; render(true); break; }
+      case 'tool-gopen': {
+        const t = toolState();
+        if (t.open.has(id)) t.open.delete(id); else t.open.add(id);
+        render(true); break;
+      }
       case 'tool-run': { const t = toolState(); t.ran = true; render(); break; }
-      case 'tool-reset': { S.tool = { comp: '', finds: new Set(), sex: '', vals: {}, ran: false }; render(); break; }
+      case 'tool-copy': {
+        const txt = S.toolLast || '';
+        const ok = () => toast(S.lang === 'en' ? 'Copied. Paste it into the chat or your notes.' : 'اتنسخ. الصقه في الشات أو الملاحظات.');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(ok).catch(() => { fallbackCopy(txt); ok(); });
+          } else { fallbackCopy(txt); ok(); }
+        } catch (e) { fallbackCopy(txt); ok(); }
+        break;
+      }
+      case 'tool-reset': { S.tool = { comps: [], finds: new Set(), sex: '', vals: {}, free: '', open: new Set(['gen']), fq: '', ran: false }; S.toolLast = ''; render(); break; }
       case 'abg-sample': { const t = abgState(); t.sample = id === 'v' ? 'v' : 'a'; t.ran = false; render(); break; }
       case 'abg-run': { const t = abgState(); t.ran = true; render(); break; }
       case 'abg-reset': { S.abg = { sample: 'a', vals: {}, ran: false }; render(); break; }
