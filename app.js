@@ -1857,7 +1857,7 @@ function startApp() {
         ? `<div class="tool-sum">${parts.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`
         : '';
       const freeBox = t.free.trim()
-        ? `<div class="tool-free"><b>${en ? 'Your own words:' : 'كلامك إنت:'}</b> <span data-noi18n>${esc(t.free.trim())}</span><div class="kbd">${en ? 'Kept with the case. It does not affect the ranking.' : 'بيتحفظ مع الحالة، ومش بيدخل في ترتيب الاحتمالات.'}</div></div>`
+        ? `<div class="tool-free"><b>${en ? 'Your own words:' : 'كلامك إنت:'}</b> <span data-noi18n>${esc(t.free.trim())}</span><div class="kbd">${en ? 'Does not affect the ranking. It clears when you close the app.' : 'مش بيدخل في ترتيب الاحتمالات، وبيتمسح لما تقفل التطبيق.'}</div></div>`
         : '';
 
       let body;
@@ -1892,11 +1892,13 @@ function startApp() {
       if (parts.length) lines.push(parts.map((x) => '- ' + x).join('\n'));
       if (red.length) lines.push((en ? 'Red flags:' : 'علامات حمراء:') + '\n' + red.map((r) => '- ' + r).join('\n'));
       if (top.length) lines.push((en ? 'Ranked possibilities:' : 'احتمالات مرشحة:') + '\n' + top.map((x, i) => `${i + 1}. ${x.c.pres.ar} (${x.c.title.en || ''})`).join('\n'));
-      if (t.free.trim()) lines.push((en ? 'Own words (does not affect the ranking):' : 'كلامك إنت (مش بيدخل في الترتيب):') + '\n' + t.free.trim());
       S.toolLast = lines.join('\n\n');
+      const full = lines.slice();
+      if (t.free.trim()) full.push((en ? 'Your own words (does not affect the ranking):' : 'كلامك إنت (مش بيدخل في الترتيب):') + '\n' + t.free.trim());
+      S.toolLastFull = full.join('\n\n');
 
       out = `<div id="tool-res">${banner}${summary}${freeBox}${body}
-        <div class="quick"><button class="qbtn" data-act="tool-copy">${en ? 'Copy the summary' : 'انسخ الملخص'}</button></div></div>`;
+        <div class="quick"><button class="qbtn" data-act="tool-copy">${en ? 'Copy the summary' : 'انسخ الملخص'}</button>${t.free.trim() ? `<button class="qbtn qbtn-2" data-act="tool-copyfull">${en ? 'Copy with my note' : 'انسخ ومعاه الكلام المكتوب'}</button>` : ''}</div></div>`;
     }
 
     const compChips = COMPLAINTS.map(([k, ar, terms, cen]) => {
@@ -1964,7 +1966,8 @@ function startApp() {
         <div class="tool-grid">${TOOL_LAB.map((k) => { const d = TOOL_NUM.find((x) => x[0] === k); return toolField(k, d[1], d[2], t.vals[k]); }).join('')}</div>
       </div>
       <div class="tool-sec"><h2>6. ${en ? 'Anything not in the lists' : 'أي حاجة مش في القوايم'}</h2>
-        <p class="kbd">${en ? 'Your own words. It is kept with the case and shown in the summary you copy, and it does not feed the ranking: the tool ranks on the ticked findings and the numbers only.' : 'بكلماتك إنت. بيتحفظ مع الحالة وبيظهر في الملخص اللي بتنسخه، ومش بيدخل في ترتيب الاحتمالات: الأداة بترتب على العلامات المختارة والأرقام بس.'}</p>
+        <p class="kbd">${en ? 'Your own words. It does not feed the ranking: the tool ranks on the ticked findings and the numbers only.' : 'بكلماتك إنت. مش بيدخل في ترتيب الاحتمالات: الأداة بترتب على العلامات المختارة والأرقام بس.'}</p>
+        <p class="privnote">${en ? 'What you type here stays in this session only. It is not saved on the device, and it goes when you close or reload the app. Do not enter a patient name, a file number, a phone number, or anything else that identifies them.' : 'اللي بتكتبه هنا بيفضل في الجلسة دي بس. مش بيتسجل على الجهاز، وبيروح لما تقفل التطبيق أو تعمل تحديث للصفحة. متكتبش اسم مريض، ولا رقم ملف، ولا رقم تليفون، ولا أي حاجة تعرّف المريض.'}</p>
         <textarea class="freebox" data-tool-free rows="3" placeholder="${en ? 'For example: the pain is worse on a deep breath, he had an abdominal operation years ago, and he takes a lot of painkillers…' : 'مثال: الألم بيزيد مع النفس العميق، وعنده عملية قديمة في البطن، وبياخد مسكنات كتير…'}">${esc(t.free)}</textarea>
       </div>
       <div class="tool-sec tool-actions">
@@ -2616,6 +2619,15 @@ function startApp() {
   }
 
   /* ---------- actions ---------- */
+  function copyOut(txt, msg) {
+    const ok = () => toast(msg);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(ok).catch(() => { fallbackCopy(txt); ok(); });
+      } else { fallbackCopy(txt); ok(); }
+    } catch (e) { fallbackCopy(txt); ok(); }
+  }
+
   function handleAct(act, el) {
     const id = el.getAttribute('data-id');
     switch (act) {
@@ -2671,16 +2683,14 @@ function startApp() {
       }
       case 'tool-run': { const t = toolState(); t.ran = true; render(); break; }
       case 'tool-copy': {
-        const txt = S.toolLast || '';
-        const ok = () => toast(S.lang === 'en' ? 'Copied. Paste it into the chat or your notes.' : 'اتنسخ. الصقه في الشات أو الملاحظات.');
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(ok).catch(() => { fallbackCopy(txt); ok(); });
-          } else { fallbackCopy(txt); ok(); }
-        } catch (e) { fallbackCopy(txt); ok(); }
+        copyOut(S.toolLast || '', S.lang === 'en' ? 'Copied.' : 'اتنسخ.');
         break;
       }
-      case 'tool-reset': { S.tool = { comps: [], finds: new Set(), sex: '', vals: {}, free: '', open: new Set(['gen']), fq: '', ran: false }; S.toolLast = ''; render(); break; }
+      case 'tool-copyfull': {
+        copyOut(S.toolLastFull || S.toolLast || '', S.lang === 'en' ? 'Copied, with your note.' : 'اتنسخ، ومعه الكلام المكتوب.');
+        break;
+      }
+      case 'tool-reset': { S.tool = { comps: [], finds: new Set(), sex: '', vals: {}, free: '', open: new Set(['gen']), fq: '', ran: false }; S.toolLast = ''; S.toolLastFull = ''; render(); break; }
       case 'abg-sample': { const t = abgState(); t.sample = id === 'v' ? 'v' : 'a'; t.ran = false; render(); break; }
       case 'abg-run': { const t = abgState(); t.ran = true; render(); break; }
       case 'abg-reset': { S.abg = { sample: 'a', vals: {}, ran: false }; render(); break; }

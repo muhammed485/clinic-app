@@ -1,5 +1,5 @@
 /* service worker — offline first */
-const CACHE = 'medref-2026.12.11-67c9d369';
+const CACHE = 'medref-2026.12.11-e86e0b43';
 const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'manifest.json',
   'data-1.js', 'data-2.js', 'data-3.js', 'data-4.js', 'data-5.js', 'data-6.js', 'data-7.js', 'data-8.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'icons/maskable-512.png'];
