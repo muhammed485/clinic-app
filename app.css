@@ -600,6 +600,12 @@ body { background-image: var(--tabbg, none); background-color: var(--bg); backgr
   border-radius: 8px; font-size: 13px; color: var(--ink); }
 .privnote { margin: 8px 0 10px; padding: 9px 12px; border-inline-start: 3px solid var(--warn); background: var(--warn-soft);
   border-radius: 8px; font-size: 12px; line-height: 1.7; color: var(--ink-2); }
+.safetyline { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--em); border-radius: 10px;
+  background: var(--em-soft); font-size: 12.5px; line-height: 1.7; color: var(--ink); font-weight: 600; }
+.tool-urgent { margin: 10px 0; padding: 11px 13px; border: 2px solid var(--em); border-radius: 10px; background: var(--em-soft); }
+.tool-urgent h3 { margin: 0 0 6px; font-size: 13px; color: var(--em); letter-spacing: .02em; }
+.tool-urgent ul { margin: 0; padding-inline-start: 18px; }
+.tool-urgent li { font-size: 12.5px; line-height: 1.75; color: var(--ink); }
 .qbtn-2 { border-style: dashed; font-size: 12.5px; }
 @media print { .fgroups, .freebox, .seg { display: none; } }
 

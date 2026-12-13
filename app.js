@@ -124,12 +124,11 @@ const CALCS = [
     fn: (v) => { const pao2alv = (v.fio2 / 100) * (760 - 47) - v.paco2 / 0.8; return pao2alv - v.pao2; }, unit: 'mmHg', dp: 0,
     interp: (v, inp) => { const exp = inp.age / 4 + 4; return v <= exp ? `داخل الحد المتوقع للعمر (حوالي ${Math.round(exp)}).` : `أعلى من المتوقع للعمر (حوالي ${Math.round(exp)}): يرجّح خلل تبادل غازات.`; } },
 
-  { id: 'pf-ratio', cat: 'صدر', ar: 'نسبة PaO₂/FiO₂', en: 'P/F ratio', src: 'Berlin ARDS definition 2012',
+  { id: 'pf-ratio', cat: 'صدر', ar: 'نسبة PaO₂/FiO₂', en: 'P/F ratio', src: 'Berlin 2012; ATS/ESICM global definition 2024',
     formula: 'PaO₂ ÷ (FiO₂ كنسبة عشرية)',
     inputs: [N('pao2', 'PaO₂', 'mmHg'), N('fio2', 'FiO₂', '%')],
     fn: (v) => v.pao2 / (v.fio2 / 100), dp: 0,
-    bands: [[100, 'ARDS شديد (≤100)'], [200, 'ARDS متوسط'], [300, 'ARDS خفيف'], [999, 'لا يستوفي معايير ARDS']],
-    note: 'يُشترط PEEP ≥ 5 سم ماء وتغيرات ثنائية على الأشعة لتشخيص ARDS.' },
+    interp: (v, inp, lang) => (lang === 'en' ? 'The ratio alone cannot diagnose or grade ARDS.' : 'النسبة لوحدها مش بتشخص ARDS ومش بتحدد درجته.') },
 
   { id: 'rox', cat: 'صدر', ar: 'مؤشر ROX', en: 'ROX index', src: 'Roca 2019, Am J Respir Crit Care Med',
     formula: '(SpO₂ ÷ FiO₂%) ÷ معدل التنفس',
@@ -1639,6 +1638,7 @@ function startApp() {
     ['poison', 'تسمم أو جرعة زائدة', ['تسمم', 'poison', 'overdose', 'جرعه زياده'], 'Poisoning or overdose', 'ctx', 'sx'],
     ['unresponsive', 'غير مستجيب', ['غير مستجيب', 'unresponsive', 'لا يستجيب', 'cardiac arrest', 'توقف القلب'], 'Unresponsive', 'ctx', 'sg'],
     ['nopulse', 'بلا نبض مركزي', ['بلا نبض', 'pulseless', 'no pulse'], 'No central pulse', 'ctx', 'sg'],
+    ['rosc', 'رجوع النبض بعد الإنعاش (ROSC)', ['rosc', 'return of spontaneous circulation', 'رجوع النبض', 'استعاده النبض', 'استعادة النبض'], 'Return of spontaneous circulation (ROSC)', 'ctx', 'sg'],
     ['sepsis', 'صدمة إنتانية محتملة', ['صدمه انتانيه', 'septic shock'], 'Probable septic shock', 'ctx', 'sg'],
   ];
 
@@ -1658,18 +1658,28 @@ function startApp() {
     return { c, score, matched, compHits, compKeys };
   }
 
-  /* Arrest and post-arrest protocols only exist for a patient who is not
-     talking to you: unresponsive, no central pulse, or GCS 8 or less. */
-  const TOOL_GATE = new Set(['arrest', 'rosc', 'cr-post-arrest-care', 'post-arrest-ttm']);
+  /* Confirmed arrest and post-arrest care are two different states, never one
+     gate. Arrest needs an absent central pulse; post-arrest care needs ROSC
+     entered explicitly. Unresponsiveness and a low GCS are urgent findings,
+     not a diagnosis of arrest. */
+  const TOOL_GATE_ARREST = new Set(['arrest']);
+  const TOOL_GATE_POST = new Set(['rosc', 'cr-post-arrest-care', 'post-arrest-ttm']);
   /* Procedure, support and ethics cards are references, never a differential. */
   const TOOL_NORANK = new Set(['treatment-limits', 'brain-death', 'lines-transport', 'icu-procedures', 'pocus-icu',
     'vte-prophylaxis', 'icu-nutrition', 'ett-trach-care', 'ecmo', 'niv-hfnc', 'sedation-withdrawal']);
   const TOOL_DERIVED_VAL = { hypot: 'sbp', hypox: 'spo2', tachyp: 'rr', 'fever-high': 'temp', confusion: 'gcs', olig: 'cr' };
 
-  function toolArrestTriggered(t) {
-    if (t.finds.has('unresponsive') || t.finds.has('nopulse')) return true;
+  function toolArrestState(t) {
+    const noPulse = t.finds.has('nopulse');
+    const rosc = t.finds.has('rosc');
     const g = tNum(t.vals.gcs);
-    return g > 0 && g <= 8;
+    return {
+      noPulse: noPulse,
+      rosc: rosc,
+      contradiction: noPulse && rosc,
+      lowGcs: g > 0 && g <= 8,
+      unresponsive: t.finds.has('unresponsive')
+    };
   }
 
   /* ---------- case tool ---------- */
@@ -1733,8 +1743,6 @@ function startApp() {
     ['hypox', (n) => n('spo2') < 92],
     ['tachyp', (n) => n('rr') >= 22],
     ['fever-high', (n) => n('temp') >= 38.3],
-    ['confusion', (n) => n('gcs') > 0 && n('gcs') <= 13],
-    ['unresponsive', (n) => n('gcs') > 0 && n('gcs') <= 8],
     ['olig', (n) => n('cr') >= 2.5]
   ];
 
@@ -1742,7 +1750,7 @@ function startApp() {
     [(n) => n('sbp') < 90, 'ضغط انقباضي أقل من 90 — صدمة. سوائل وريدية، ونورأدرينالين لو الضغط مش بيرتفع، وحدد السبب.', 'Systolic under 90 — shock. IV fluids, noradrenaline if the pressure does not respond, and find the cause.'],
     [(n) => n('spo2') < 90, 'تشبع أقل من 90% — نقص أكسجة. أكسجين عالي التركيز، وقيّم الحاجة للتنفس الصناعي.', 'Saturation under 90% — hypoxia. High-flow oxygen and assess the need for ventilatory support.'],
     [(n) => n('rr') >= 30 || (n('rr') > 0 && n('rr') <= 8), 'معدل تنفس خطر (30 أو أكثر، أو 8 أو أقل) — فشل تنفسي وشيك أو إرهاق عضلي.', 'Dangerous respiratory rate (30 or more, or 8 or less) — impending respiratory failure or muscle fatigue.'],
-    [(n) => n('gcs') > 0 && n('gcs') <= 8, 'GCS 8 أو أقل — مجرى هواء غير محمي. فكّر في التنبيب.', 'GCS 8 or less — unprotected airway. Consider intubation.'],
+    [(n) => n('gcs') > 0 && n('gcs') <= 8, 'GCS 8 أو أقل: تقييم عاجل. قيّم مستوى الوعي وحماية المجرى الهوائي والتنفس والنبض حسب بروتوكول مكانك.', 'GCS 8 or less: urgent assessment. Assess consciousness, airway protection, breathing and pulse according to your local protocol.'],
     [(n) => n('k') >= 6.5, 'بوتاسيوم 6.5 أو أكثر — خطر اضطراب نظم قاتل. كالسيوم وريدياً فوراً ثم إنسولين/جلوكوز.', 'Potassium 6.5 or more — risk of a fatal arrhythmia. IV calcium now, then insulin with glucose.'],
     [(n) => n('na') > 0 && n('na') <= 120, 'صوديوم 120 أو أقل — خطر تشنج وتورم دماغي. محلول ملحي مفرط التركيز ببطء.', 'Sodium 120 or less — risk of seizures and cerebral oedema. Hypertonic saline, slowly.'],
     [(n) => n('glu') > 0 && n('glu') < 54, 'سكر الدم أقل من 54 — نقص سكر. دكستروز وريدياً ثم أعد القياس.', 'Glucose under 54 — hypoglycaemia. IV dextrose, then recheck.'],
@@ -1804,7 +1812,8 @@ function startApp() {
 
     if (t.ran) {
       const derivedFinds = FINDINGS.filter((f) => derived.indexOf(f[0]) > -1);
-      const arrestNow = toolArrestTriggered(t);
+      const st = toolArrestState(t);
+      const arrestNow = st.noPulse && !st.contradiction;
       const probes = [];
       for (const f of finds) probes.push({ label: findLabel(f), terms: f[2], kind: f[5] });
       for (const f of derivedFinds) {
@@ -1816,10 +1825,15 @@ function startApp() {
       let scored = [];
       if (compProbes.length || probes.length) {
         scored = CARDS
-          .filter((c) => !TOOL_NORANK.has(c.id) && (!TOOL_GATE.has(c.id) || arrestNow))
+          .filter((c) => {
+            if (TOOL_NORANK.has(c.id)) return false;
+            if (TOOL_GATE_ARREST.has(c.id)) return arrestNow;
+            if (TOOL_GATE_POST.has(c.id)) return st.rosc && !st.contradiction;
+            return true;
+          })
           .map((c) => toolScore(c, compProbes, probes))
           .filter((x) => x.compHits.length || x.matched.length);
-        for (const x of scored) if (x.c.id === 'arrest') x.score += 4;
+        for (const x of scored) if (x.c.id === 'arrest' && arrestNow) x.score += 4;
         scored.sort((a, b) => b.score - a.score);
       }
       /* Each chosen complaint keeps its own top hits, so a second complaint
@@ -1836,6 +1850,20 @@ function startApp() {
         if (!seen.has(x.c.id)) { seen.add(x.c.id); top.push(x); }
       }
       top.sort((a, b) => b.score - a.score);
+      /* Confirmed arrest and post-ROSC care are shown because the state is
+         entered, not because their text matched a probe. */
+      const forced = [];
+      if (arrestNow) forced.push('arrest');
+      if (st.rosc && !st.contradiction) forced.push('rosc', 'cr-post-arrest-care', 'post-arrest-ttm');
+      if (forced.length) {
+        const head = forced.map((id) => BYID.get(id)).filter(Boolean)
+          .map((c) => ({ c: c, score: 99, matched: [], compHits: [], compKeys: [] }));
+        const rest = top.filter((x) => forced.indexOf(x.c.id) === -1);
+        top.length = 0;
+        for (const h of head) top.push(h);
+        for (const r of rest) top.push(r);
+        if (top.length > 12) top.length = 12;
+      }
 
       const parts = [];
       if (compProbes.length) parts.push((en ? 'Complaint: ' : 'العرض: ') + compProbes.map((c) => c.label).join(' + '));
@@ -1846,14 +1874,38 @@ function startApp() {
       if (sgSel.length) parts.push((en ? 'Signs: ' : 'علامات: ') + sgSel.map((f) => findLabel(f)).join(en ? ', ' : '، '));
       if (derivedFinds.length) parts.push((en ? 'Signs from the numbers: ' : 'علامات من الأرقام: ') + derivedFinds.map((f) => findLabel(f)).join(en ? ', ' : '، '));
       if (entered.length) parts.push((en ? 'Values: ' : 'قيم مدخلة: ') + entered.map((x) => x[0].toUpperCase() + ' ' + t.vals[x[0]]).join(' · '));
-      if (!arrestNow && (compProbes.length || probes.length)) parts.push(en ? 'Cardiac arrest protocols excluded: no unresponsiveness, no absent pulse, GCS above 8' : 'بروتوكولات توقف القلب مستبعدة: مفيش فقدان وعي ولا غياب نبض ولا GCS 8 أو أقل');
+      if (!st.noPulse && (compProbes.length || probes.length)) parts.push(en ? 'Cardiac arrest protocol not listed: no absent central pulse entered' : 'بروتوكول توقف القلب مش في القايمة: مفيش "بلا نبض مركزي"');
+      if (!st.rosc && (compProbes.length || probes.length)) parts.push(en ? 'Post-arrest protocols not listed: no ROSC entered' : 'بروتوكولات ما بعد الإنعاش مش في القايمة: مفيش ROSC');
 
-      const banner = red.length
+      const urgent = [];
+      if (st.contradiction) {
+        urgent.push(en
+          ? 'Contradictory entries: "no central pulse" together with "ROSC". Reassess the patient now and record the state he is in: is a central pulse present or not? Ranking is paused until one state is recorded, because arrest and post-arrest care cannot both apply.'
+          : 'اختيارات متناقضة: "بلا نبض مركزي" مع "رجوع النبض (ROSC)" في نفس الوقت. راجع المريض حالاً وسجّل الحالة اللي هو فيها: فيه نبض مركزي ولا لأ؟ الترتيب متوقف لحد ما تتسجل حالة واحدة، لأن بروتوكول التوقف ورعاية ما بعد الإنعاش مش بينطبقوا مع بعض.');
+      } else if (st.noPulse) {
+        urgent.push(en
+          ? '"No central pulse" is entered. Recheck the pulse now; if none is felt, start resuscitation and call for help, following your local cardiac arrest protocol. This entry does not confirm a diagnosis and the tool does not rank anything while it stands.'
+          : 'مسجل "بلا نبض مركزي". راجع النبض حالاً، ولو مفيش نبض ابدأ الإنعاش واطلب المساعدة حسب بروتوكول توقف القلب في مكانك. الإدخال ده مش بيأكد تشخيص، والأداة مش بترتب حاجة طول ما هو مسجل.');
+      } else if (st.rosc) {
+        urgent.push(en
+          ? 'ROSC is entered: continue post-arrest care following your local protocol (oxygenation and ventilation, blood pressure, temperature, and treat the cause). Ranking is paused while this state stands.'
+          : 'مسجل ROSC: كمّل رعاية ما بعد الإنعاش حسب بروتوكول مكانك (الأكسجة والتهوية، الضغط، الحرارة، وعلاج السبب). الترتيب متوقف طول ما الحالة دي مسجلة.');
+      } else if (st.unresponsive || st.lowGcs) {
+        urgent.push(en
+          ? 'Unresponsive, or a low GCS, is recorded: this needs urgent assessment. Assess consciousness, airway protection, breathing and pulse according to your local protocol. The entry does not confirm a finding or a diagnosis, and it does not rank anything on its own.'
+          : 'مسجل إن المريض غير مستجيب أو GCS منخفض: الحالة دي محتاجة تقييم عاجل. قيّم مستوى الوعي وحماية المجرى الهوائي والتنفس والنبض حسب بروتوكول مكانك. الإدخال ده مش بيأكد علامة ولا تشخيص، ومش بيفرتب حاجة لوحده.');
+      }
+      const urgentBox = urgent.length
+        ? `<div class="tool-urgent"><h3>${en ? 'Act now' : 'تحرك دلوقتي'}</h3><ul>${urgent.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></div>`
+        : '';
+
+      const emergency = st.contradiction || arrestNow || st.rosc;
+      const banner = emergency ? '' : (red.length
         ? `<div class="tool-alert"><h3>${en ? 'Red flags in what you entered' : 'علامات حمراء في اللي دخلته'}</h3><ul>${red.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>`
         : ((entered.length || finds.length)
           ? `<div class="tool-ok">${en ? 'No red flag in the numbers and findings you entered. That does not mean the patient is well: findings change quickly, so assess the patient yourself.' : 'مفيش علامة حمراء في الأرقام والعلامات اللي دخلتها. ده مش معناه إن الحالة سليمة: العلامات بتتغير بسرعة، وقيّم المريض سريرياً.'}</div>`
-          : '');
-      const summary = parts.length
+          : ''));
+      const summary = (!emergency && parts.length)
         ? `<div class="tool-sum">${parts.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`
         : '';
       const freeBox = t.free.trim()
@@ -1861,7 +1913,14 @@ function startApp() {
         : '';
 
       let body;
-      if (!compProbes.length && !finds.length && !entered.length) {
+      if (emergency) {
+        const ids = st.contradiction ? [] : (arrestNow ? ['arrest'] : ['rosc', 'cr-post-arrest-care', 'post-arrest-ttm']);
+        const cards = ids.map((id) => BYID.get(id)).filter(Boolean);
+        body = (cards.length
+          ? `<section class="group"><h2>${en ? 'Protocol for this state' : 'بروتوكول الحالة دي'} <span class="h-en">${cards.length}</span></h2><div class="list">${cards.map((c) => `<button class="row tool-row" data-go="card/${c.id}"><span class="row-main"><span class="row-ar">${md(c.pres.ar)}</span><span class="row-en">${esc(c.title.en || '')}</span><span class="row-tags">${specBadge(c.spec)}${secBadge(c.sec)}${stubTag(c)}</span></span><span class="chev">›</span></button>`).join('')}</div></section>`
+          : '')
+          + `<p class="kbd">${en ? 'Ordinary ranking is paused while this state is recorded. Reassess the patient and record the state he is in.' : 'الترتيب العادي متوقف طول ما الحالة دي مسجلة. راجع المريض وسجّل الحالة اللي هو فيها.'}</p>`;
+      } else if (!compProbes.length && !finds.length && !entered.length) {
         body = `<p class="empty">${en ? 'No data yet. Choose a chief complaint, or tick at least one symptom, or enter age and vitals, then press show possibilities.' : 'لسه مفيش بيانات. اختار العرض الأساسي، أو علّم علامة واحدة على الأقل، أو اكتب السن والعلامات الحيوية، وبعدها اضغط "اعرض الاحتمالات".'}</p>`;
       } else if (!compProbes.length && !probes.length) {
         body = `<p class="empty">${en ? 'Numbers without a complaint or a symptom. Vitals alone do not rank possibilities — choose a chief complaint above (or tick a symptom), then show possibilities. The red flags above work from the numbers alone.' : 'دخلت أرقام من غير عرض أو علامة. العلامات الحيوية لوحدها مش بتحدد احتمالات — اختار العرض الأساسي من فوق (أو علّم علامة) وبعدها اعرض الاحتمالات. العلامات الحمراء فوق شغالة بالكامل من الأرقام.'}</p>`;
@@ -1876,7 +1935,8 @@ function startApp() {
             const why = [];
             if (x.compHits.length) why.push((en ? 'Complaint: ' : 'العرض: ') + x.compHits.join(' + '));
             for (const m of x.matched) why.push(kindLabel(m.kind) + ': ' + m.label);
-            if (TOOL_GATE.has(x.c.id)) why.push(en ? 'Cardiac arrest / unresponsive' : 'توقف قلب / غير مستجيب');
+            if (TOOL_GATE_ARREST.has(x.c.id)) why.push(en ? 'Entered: no central pulse' : 'مسجل: بلا نبض مركزي');
+            if (TOOL_GATE_POST.has(x.c.id)) why.push(en ? 'Entered: ROSC' : 'مسجل: ROSC');
             return `<button class="row tool-row" data-go="card/${x.c.id}">
               <span class="row-main"><span class="row-ar">${md(x.c.pres.ar)} <span class="strength st-${cls}">${strength}</span></span>
               <span class="row-en">${esc(x.c.title.en || '')}</span>
@@ -1889,6 +1949,7 @@ function startApp() {
       /* plain text of the whole case, for the copy button */
       const lines = [];
       lines.push((en ? 'Case summary' : 'ملخص الحالة'));
+      if (urgent.length) lines.push((en ? 'Act now:' : 'تحرك دلوقتي:') + '\n' + urgent.map((u) => '- ' + u).join('\n'));
       if (parts.length) lines.push(parts.map((x) => '- ' + x).join('\n'));
       if (red.length) lines.push((en ? 'Red flags:' : 'علامات حمراء:') + '\n' + red.map((r) => '- ' + r).join('\n'));
       if (top.length) lines.push((en ? 'Ranked possibilities:' : 'احتمالات مرشحة:') + '\n' + top.map((x, i) => `${i + 1}. ${x.c.pres.ar} (${x.c.title.en || ''})`).join('\n'));
@@ -1897,7 +1958,7 @@ function startApp() {
       if (t.free.trim()) full.push((en ? 'Your own words (does not affect the ranking):' : 'كلامك إنت (مش بيدخل في الترتيب):') + '\n' + t.free.trim());
       S.toolLastFull = full.join('\n\n');
 
-      out = `<div id="tool-res">${banner}${summary}${freeBox}${body}
+      out = `<div id="tool-res">${urgentBox}${banner}${summary}${freeBox}${body}
         <div class="quick"><button class="qbtn" data-act="tool-copy">${en ? 'Copy the summary' : 'انسخ الملخص'}</button>${t.free.trim() ? `<button class="qbtn qbtn-2" data-act="tool-copyfull">${en ? 'Copy with my note' : 'انسخ ومعاه الكلام المكتوب'}</button>` : ''}</div></div>`;
     }
 
@@ -1939,7 +2000,8 @@ function startApp() {
 
     return `<div class="crumb"><button class="link" data-go="">${en ? 'Home' : 'الرئيسية'}</button> / ${en ? 'Case tool' : 'أداة الحالة'}</div>
       <h1 class="page">${en ? 'Case tool' : 'أداة الحالة <span class="h-en">Case tool</span>'}</h1>
-      <p class="lead">${en ? 'Enter the presentation, the symptoms and the vitals. The tool ranks the closest cards and says how strong the match is (strong / moderate / weak) — no probability, no diagnosis. Everything runs on the device, and there is no field for a name.' : 'اكتب العرض والعلامات الحيوية وأهم التحاليل. الأداة بترتب البطاقات القريبة وتقول قوة التطابق بكلمة (قوي/متوسط/ضعيف) — مفيش نسبة احتمال ومفيش تشخيص. التحليل جوه الجهاز، ومفيش خانة للاسم.'}</p>
+      <p class="lead">${en ? 'Enter the presentation, the symptoms and the vitals. The tool ranks the closest cards and says how strong the match is (strong / moderate / weak): no probability, no diagnosis. Everything runs on the device, and there is no field for a name.' : 'اكتب العرض والعلامات الحيوية وأهم التحاليل. الأداة بترتب البطاقات القريبة وتقول قوة التطابق بكلمة (قوي/متوسط/ضعيف): مفيش نسبة احتمال ومفيش تشخيص. التحليل جوه الجهاز، ومفيش خانة للاسم.'}</p>
+      <p class="safetyline">${en ? 'This tool supports your thinking, it does not replace assessment. Recognising adult cardiac arrest: a patient who is unresponsive and not breathing normally, or only gasping, needs the emergency response activated now, a pulse check of 10 seconds or less, and compressions started if no pulse is definitely felt. Nothing here should delay assessment or the emergency call.' : 'الأداة دي بتساعد تفكيرك، مش بديل عن التقييم. التعرف على توقف القلب عند الكبار: مريض مش مستجيب ومعندوش تنفس طبيعي أو بيشهق بس، لازم تفعّل نظام الطوارئ فوراً، وتفحص النبض في 10 ثواني أو أقل، وتبدأ الضغطات لو مفيش نبض مؤكد. مفيش حاجة هنا المفروض تأخر التقييم ولا استدعاء الطوارئ.'}</p>
       <div class="tool-sec"><h2>1. ${en ? 'Chief complaint' : 'العرض الأساسي'} <span class="h-en">${comps.length ? comps.length : ''}</span></h2>
         <p class="kbd">${en ? 'You can choose more than one. Each one keeps its own top hits in the results.' : 'تقدر تختار أكتر من عرض. كل عرض بيحتفظ بأقرب نتايجه في النتائج.'}</p>
         <div class="chips big">${compChips}</div>
@@ -2105,7 +2167,7 @@ function startApp() {
         const pf = pao2 / (fio2 / 100);
         const aa = (fio2 / 100) * (760 - 47) - pco2 / 0.8 - pao2;
         out.oxy.push(`PaO₂/FiO₂ = ${pao2.toFixed(0)} ÷ ${(fio2 / 100).toFixed(2)} = ${pf.toFixed(0)} mmHg.`);
-        out.oxy.push(pf > 400 ? 'أكثر من 400: أكسجة سليمة.' : (pf > 300 ? '300-400: نقص خفيف.' : (pf > 200 ? '200-300: نقص متوسط (ARDS متوسط حسب برلين).' : '200 أو أقل: نقص شديد (ARDS شديد حسب برلين).')));
+        out.oxy.push(S.lang === 'en' ? 'The ratio alone cannot diagnose or grade ARDS.' : 'النسبة لوحدها مش بتشخص ARDS ومش بتحدد درجته.');
         out.oxy.push(`فرق الأكسجين السنخي-الشرياني = ${aa.toFixed(0)} mmHg.`);
         if (isFinite(age)) out.oxy.push(`المتوقع حسب العمر = العمر ÷ 4 + 4 = ${(age / 4 + 4).toFixed(0)} mmHg: ${aa > (age / 4 + 4) + 5 ? 'الفرق أوسع من المتوقع — خلل في تبادل الغازات.' : 'الفرق قريب من المتوقع.'}`);
         else out.oxy.push('أضف العمر لمقارنة الفرق بالقيمة المتوقعة (العمر ÷ 4 + 4).');
@@ -2173,7 +2235,8 @@ function startApp() {
         <li>التعويض في القلاء الأيضي والاضطرابات التنفسية (قواعد بوسطن): ملخّصة في Habib T وآخرين — S Afr Fam Pract 2025;67(1):6058.</li>
         <li>نسبة الدلتا: Narins RG, Emmett M — Medicine 1980;59:161.</li>
         <li>تصحيح فجوة الأنيونات بالألبومين: Figge J وآخرون — Crit Care Med 1998;26:1807.</li>
-        <li>نسبة P/F وتعريف برلين لـ ARDS: ARDS Definition Task Force — JAMA 2012;307:2526.</li>
+        <li>نسبة P/F وتعريف برلين لـ ARDS: ARDS Definition Task Force, JAMA 2012;307:2526 (PMID 22797452).</li>
+        <li>معايير ARDS الحالية: ATS/ESICM global definition, Am J Respir Crit Care Med 2024;209:37 (PMID 37487152).</li>
         <li>فرق الأكسجين السنخي-الشرياني المتوقع = العمر ÷ 4 + 4: Raine JM, Bishop JM — J Appl Physiol 1963;18:284.</li>
         <li>المدى الشرياني (pH 7.35-7.45، PaCO₂ 35-45، HCO₃ 22-26): المدى المرجعي القياسي لغازات الدم الشرياني.</li>
         <li>المدى الوريدي وPvCO₂ أعلى من الشرياني بنحو 6 mmHg (3-10): Kelly AM — Emerg Med Australas 2010;22:493؛ Walkey AJ وآخرون — J Intensive Care Med 2010.</li>
@@ -2612,8 +2675,8 @@ function startApp() {
         for (let i = 0; i < k.bands.length; i++) { if (val < k.bands[i][0]) { interp = k.bands[i][1]; break; } }
         if (!interp) interp = k.bands[k.bands.length - 1][1];
       }
-      if (k.interp) { try { interp = k.interp(val, v) || interp; } catch (e) {} }
-    } else if (k.interp) { try { interp = k.interp(val, v) || ''; } catch (e) {} }
+      if (k.interp) { try { interp = k.interp(val, v, S.lang) || interp; } catch (e) {} }
+    } else if (k.interp) { try { interp = k.interp(val, v, S.lang) || ''; } catch (e) {} }
     out.innerHTML = `<div class="calc-res"><div class="val">${esc(String(shown))}${k.unit && typeof val === 'number' ? ' <em>' + esc(k.unit) + '</em>' : ''}</div>
       ${interp ? `<div class="interp">${esc(interp)}</div>` : ''}</div>`;
   }
